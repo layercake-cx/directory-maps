@@ -84,6 +84,8 @@ export const anthropicAdapter: AiAdapter = {
       method: "POST",
       headers: { "x-api-key": apiKey, "anthropic-version": API_VERSION, "content-type": "application/json" },
       body: JSON.stringify(body),
+      // A hung provider call would otherwise outlive the Edge Function and leave queue jobs stuck in 'processing'.
+      signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");

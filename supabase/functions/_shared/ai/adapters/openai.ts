@@ -87,6 +87,8 @@ export const openaiAdapter: AiAdapter = {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify(body),
+      // A hung provider call would otherwise outlive the Edge Function and leave queue jobs stuck in 'processing'.
+      signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");

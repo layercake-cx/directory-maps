@@ -8,6 +8,33 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-23 — [Not yet deployed] Stale AI bulk runs no longer stay "running" forever
+
+**Branch:** `fix/2026-12-23-stuck-ai-bulk-runs`. Nothing deployed or applied anywhere yet; staging first, production only with explicit sign-off.
+
+### Why
+On production, UK Associations had `seo_metadata_backfill_status = 'running'` since 2026-11-13 with no pending or processing jobs. Every user saw a permanent "Drafting SEO metadata / Working..." card in the top bar. No AI calls were being made (the queue was empty), so there was no cost, but the run could never finish: a run is closed only by a job completing, and either no job had been queued (enqueue marks the run running before it knows nothing qualified) or the last jobs had been lost or exhausted. The content-generation run has the same weakness.
+
+### What changed
+- New migration `20261223120000_reconcile_stale_ai_bulk_runs.sql` (rollback `_20261223120000_reconcile_stale_ai_bulk_runs.rollback.sql`): functions only. `reconcile_stale_ai_bulk_runs()` marks jobs stuck in `processing` after 3 attempts as `failed` (so "Retry failed" works) and closes any SEO or content run still `running` with no open jobs (`failed` if any bulk job failed, else `succeeded`).
+- `process_entry_seo_metadata_jobs` and `process_entry_content_jobs` call it at the start of every tick (every 2 minutes). Errors are logged, never fatal.
+- AI provider calls (Anthropic, OpenAI, Gemini adapters) now time out after 30 s, so a hung request fails its job instead of outliving the Edge Function.
+- `deno check` on both workers and the 13 `_shared/ai` tests pass. Migration not yet dry-run.
+
+### Deploy order
+1. Staging: dry-run in `BEGIN; ... ROLLBACK;`, apply, deploy both workers to `beqejxneehilplrtpntn`.
+2. Production, after sign-off: apply the migration, then deploy both workers to `gxixwdjfmegxcxfeflro`. The first tick afterwards closes the UK Associations run. Deploy the workers only after the migration, or their ticks log an error.
+
+### Rollback
+Run the rollback file, redeploy the previous worker versions, revert the branch.
+
+### Verification
+- [ ] Dry run and apply on staging; row counts unchanged.
+- [ ] Staging: a manually-set stale `running` row is closed on the next tick.
+- [ ] Production: UK Associations' card clears after the first tick.
+
+---
+
 ## 2026-11-27 — [Production, frontend] Block pages and the focused page editor deployed
 
 **Branch:** `feat/2026-11-27-focused-block-editor` (PR 369), whole stack (PRs 363 to 369). Deployed by the user from their own terminal with `npm run deploy:live` after the production migrations and the Edge Function (in that order, as required). The preview deploy (`npm run deploy:test`) was skipped.
