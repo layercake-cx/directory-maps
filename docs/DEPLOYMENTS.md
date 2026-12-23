@@ -8,6 +8,43 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-23 — [Staging + Production] Stale AI bulk runs no longer stay "running" forever
+
+**Branch:** `fix/2026-12-23-stuck-ai-bulk-runs`. Applied and deployed to staging (`beqejxneehilplrtpntn`) and, on the user's sign-off the same day, production (`gxixwdjfmegxcxfeflro`).
+
+### Why
+On production, UK Associations had `seo_metadata_backfill_status = 'running'` since 2026-11-13 with no pending or processing jobs. Every user saw a permanent "Drafting SEO metadata / Working..." card in the top bar. No AI calls were being made (the queue was empty), so there was no cost, but the run could never finish: a run is closed only by a job completing, and either no job had been queued (enqueue marks the run running before it knows nothing qualified) or the last jobs had been lost or exhausted. The content-generation run has the same weakness.
+
+### What changed
+- New migration `20261223120000_reconcile_stale_ai_bulk_runs.sql` (rollback `_20261223120000_reconcile_stale_ai_bulk_runs.rollback.sql`): functions only. `reconcile_stale_ai_bulk_runs()` marks jobs stuck in `processing` after 3 attempts as `failed` (so "Retry failed" works) and closes any SEO or content run still `running` with no open jobs (`failed` if any bulk job failed, else `succeeded`).
+- `process_entry_seo_metadata_jobs` and `process_entry_content_jobs` call it at the start of every tick (every 2 minutes). Errors are logged, never fatal.
+- AI provider calls (Anthropic, OpenAI, Gemini adapters) now time out after 30 s, so a hung request fails its job instead of outliving the Edge Function.
+- `deno check` on both workers and the 13 `_shared/ai` tests pass. 
+
+### Staging outcome (2026-12-23)
+- CLI confirmed linked to staging; `supabase db push --dry-run` listed only this migration. A real `BEGIN; ... ROLLBACK;` dry run was not possible (CLI 2.75 has no raw-SQL command, the known gap in `docs/DATABASE_MIGRATIONS.md`), so it went straight to `supabase db push`, which applies atomically: `VERIFY PASSED: reconcile_stale_ai_bulk_runs created`.
+- `process_entry_seo_metadata_jobs` (v14) and `process_entry_content_jobs` (v15) deployed to staging, ACTIVE.
+
+### Production outcome (2026-12-23)
+- Branch checked against `origin/main` first: main was 7 merge commits ahead but only of the same block-pages stack this branch already contained (empty content diff, no overlap with the deployed function files).
+- CLI linked to production; `db push --dry-run` listed only this migration; applied, `VERIFY PASSED: reconcile_stale_ai_bulk_runs created`.
+- `process_entry_seo_metadata_jobs` (v13) and `process_entry_content_jobs` (v14) deployed to production, ACTIVE, 2026-12-23 ~10:01 UTC, migration first. CLI relinked to staging afterwards.
+- Not yet confirmed: the first tick closing the UK Associations run (needs a production read-only query).
+
+### Deploy order
+1. Staging: dry-run in `BEGIN; ... ROLLBACK;`, apply, deploy both workers to `beqejxneehilplrtpntn`.
+2. Production, after sign-off: apply the migration, then deploy both workers to `gxixwdjfmegxcxfeflro`. The first tick afterwards closes the UK Associations run. Deploy the workers only after the migration, or their ticks log an error.
+
+### Rollback
+Run the rollback file, redeploy the previous worker versions, revert the branch.
+
+### Verification
+- [x] Applied on staging, post-migration check passed (no real dry run, see above). Row counts not compared.
+- [x] Staging checked by the user before production sign-off.
+- [ ] Production: UK Associations' card clears after the first tick.
+
+---
+
 ## 2026-11-27 — [Production, frontend] Block pages and the focused page editor deployed
 
 **Branch:** `feat/2026-11-27-focused-block-editor` (PR 369), whole stack (PRs 363 to 369). Deployed by the user from their own terminal with `npm run deploy:live` after the production migrations and the Edge Function (in that order, as required). The preview deploy (`npm run deploy:test`) was skipped.

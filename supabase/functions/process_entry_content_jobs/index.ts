@@ -178,6 +178,12 @@ Deno.serve(async (req) => {
     // no body — use default batch size
   }
 
+  // Safety net: fail jobs that exhausted their attempts and close any bulk run left 'running' with nothing to process.
+  const { error: reconcileErr } = await service.rpc("reconcile_stale_ai_bulk_runs");
+  if (reconcileErr) {
+    await logEdgeFunctionError({ fn: "process_entry_content_jobs", message: `reconcile_stale_ai_bulk_runs failed: ${reconcileErr.message}` });
+  }
+
   const { data: jobs, error: claimErr } = await service.rpc("claim_pending_entry_content_jobs", {
     p_batch_size: batchSize,
   });
