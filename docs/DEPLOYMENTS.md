@@ -8,9 +8,9 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
-## 2026-12-23 — [Not yet deployed] Stale AI bulk runs no longer stay "running" forever
+## 2026-12-23 — [Staging] Stale AI bulk runs no longer stay "running" forever
 
-**Branch:** `fix/2026-12-23-stuck-ai-bulk-runs`. Nothing deployed or applied anywhere yet; staging first, production only with explicit sign-off.
+**Branch:** `fix/2026-12-23-stuck-ai-bulk-runs`. Applied and deployed to staging (`beqejxneehilplrtpntn`) on 2026-12-23. Not on production; that needs explicit sign-off.
 
 ### Why
 On production, UK Associations had `seo_metadata_backfill_status = 'running'` since 2026-11-13 with no pending or processing jobs. Every user saw a permanent "Drafting SEO metadata / Working..." card in the top bar. No AI calls were being made (the queue was empty), so there was no cost, but the run could never finish: a run is closed only by a job completing, and either no job had been queued (enqueue marks the run running before it knows nothing qualified) or the last jobs had been lost or exhausted. The content-generation run has the same weakness.
@@ -19,7 +19,11 @@ On production, UK Associations had `seo_metadata_backfill_status = 'running'` si
 - New migration `20261223120000_reconcile_stale_ai_bulk_runs.sql` (rollback `_20261223120000_reconcile_stale_ai_bulk_runs.rollback.sql`): functions only. `reconcile_stale_ai_bulk_runs()` marks jobs stuck in `processing` after 3 attempts as `failed` (so "Retry failed" works) and closes any SEO or content run still `running` with no open jobs (`failed` if any bulk job failed, else `succeeded`).
 - `process_entry_seo_metadata_jobs` and `process_entry_content_jobs` call it at the start of every tick (every 2 minutes). Errors are logged, never fatal.
 - AI provider calls (Anthropic, OpenAI, Gemini adapters) now time out after 30 s, so a hung request fails its job instead of outliving the Edge Function.
-- `deno check` on both workers and the 13 `_shared/ai` tests pass. Migration not yet dry-run.
+- `deno check` on both workers and the 13 `_shared/ai` tests pass. 
+
+### Staging outcome (2026-12-23)
+- CLI confirmed linked to staging; `supabase db push --dry-run` listed only this migration. A real `BEGIN; ... ROLLBACK;` dry run was not possible (CLI 2.75 has no raw-SQL command, the known gap in `docs/DATABASE_MIGRATIONS.md`), so it went straight to `supabase db push`, which applies atomically: `VERIFY PASSED: reconcile_stale_ai_bulk_runs created`.
+- `process_entry_seo_metadata_jobs` (v14) and `process_entry_content_jobs` (v15) deployed to staging, ACTIVE.
 
 ### Deploy order
 1. Staging: dry-run in `BEGIN; ... ROLLBACK;`, apply, deploy both workers to `beqejxneehilplrtpntn`.
@@ -29,7 +33,7 @@ On production, UK Associations had `seo_metadata_backfill_status = 'running'` si
 Run the rollback file, redeploy the previous worker versions, revert the branch.
 
 ### Verification
-- [ ] Dry run and apply on staging; row counts unchanged.
+- [x] Applied on staging, post-migration check passed (no real dry run, see above). Row counts not compared.
 - [ ] Staging: a manually-set stale `running` row is closed on the next tick.
 - [ ] Production: UK Associations' card clears after the first tick.
 
