@@ -13,7 +13,8 @@ A plain-English record of every deployment to staging and production. Newest ent
 The [PR checklist and automated checks](PR_COMPLIANCE.md) help catch missing documentation, test evidence and rollback scripts before merge. Codex, Claude Code, Grok and Cursor share AGENTS.md. Main branch protection is deferred by request. The workflow uses read-only repository access and has no deployment step.
 
 - [x] Local tests cover incomplete PRs, documentation mismatches, missing tests and invalid rollback files.
-- [ ] Confirm the GitHub check and automatic Vercel production build after merge.
+- [x] [GitHub Actions](https://github.com/layercake-cx/directory-maps/actions/runs/52073592202) checked all 13 changed paths, passed 16 tests, checked the UI and built the app. The UI scanner now distinguishes ordinary keyboard and status symbols from emoji on Linux and macOS. Both Vercel previews passed on [PR #374](https://github.com/layercake-cx/directory-maps/pull/374).
+- [ ] Verify the automatic frontend build on the merge commit. Report the result with the PR.
 
 Rollback through a separate PR reverting the housekeeping merge to the policy at `b8e5566`. Keep the current checklist in the revert PR body. No database or Edge Function change.
 
