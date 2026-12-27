@@ -8,6 +8,10 @@ This document describes how the **Directory Maps** frontend (the `src/` tree) is
 
 ---
 
+## Benchmark workspace
+
+The shared Benchmarks component at `/client/benchmarks` and `/admin/clients/:clientId/benchmarks` keeps Overview, Organisations, Editions and Settings as local tabs. The workspace link resets to the list. Edition changes use a discard prompt. Customer library and review inbox stay on the list. Edition validation and execution use saved editions. Archived views preserve historical access and revocation. See [benchmark design](DISCOVER_BENCHMARKS_DESIGN.md).
+
 ## 1. App shell — entry point
 
 ```

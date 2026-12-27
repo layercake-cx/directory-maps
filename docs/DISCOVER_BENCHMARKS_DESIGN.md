@@ -4,6 +4,16 @@
 
 The first working increment ends with a saved benchmark population and a segment preview. It uses existing customer accounts and requires no provider calls. Subsequent increments freeze that population, execute research and release private reports. Names below describe proposed contracts. The repository contains no new schema or runtime changes from this design.
 
+## Research configuration · Component 1
+
+The implemented contract below supersedes the early population proposal. A customer owns each programme. An edition can represent a date, industry or cohort. Methodology and workflow selection belongs to the edition. The benchmark holds editable identity, purpose and location, language and currency preferences only. Existing rate, search and provider behaviour is unchanged.
+
+Migration `20261227183000_benchmark_configuration.sql` retains the restricted `benchmark_workspace` RPC and RLS. Active enabled customers use the existing platform admin, primary contact, owner or manager checks. The inbox delegates to the assigned reviewer RPC. No new table grants. Settings and lifecycle writes check revision. Archive serialises against writes and rejects unsettled or live runs. Database triggers guard research, decisions, approvals and new grants. Audit logging, authorised reads and removal of access remain possible.
+
+Edition saves accept explicit `included` UUIDs, validated within the locked benchmark. The server stores the complement in `excluded` for existing validation and execution queries. Direct additions and directory copies append newly added IDs to each unfrozen draft's exclusions and increment its revision. Existing rows require no population rewrite. Old clients must refresh before saving an edition. Frozen membership comes from run subjects. Legacy editions lack creation timestamps, so the list only identifies a latest edition when a timestamp exists.
+
+Duplication is one transaction. A benchmark copy gets fresh organisation IDs mapped from the original, retaining local directory provenance. An edition copy inside a benchmark uses its existing local IDs. The copied method ID preselects a published version without copying the validation snapshot. Existing methodology steps supply sequencing. Neither copy carries execution, evidence, approvals, report data, participants' access nor budgets. See `supabase/tests/benchmark_configuration.sql` for isolation, membership and lifecycle fixtures.
+
 ## 1. Application boundary
 
 Add a Benchmarks feature panel to the existing administrator and client shells. Follow [ClientDirectories](../src/pages/client/ClientDirectories.jsx) for workspace navigation and [DirectoryContext](../src/context/DirectoryContext.jsx) for presenting available actions. The server returns effective actions for the selected benchmark. On workspace change clear selections, pending requests and cached data keyed to the previous customer.

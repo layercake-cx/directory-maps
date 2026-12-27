@@ -324,6 +324,11 @@ Use these event types and metadata fields as the baseline. When implementing, pr
 - **`map_publish_rolled_back`**
   - `meta`: `client_id`, `map_id`, `from_publication_id`, `to_publication_id`
 
+#### Benchmark configuration
+
+- `data_benchmark_settings_completed`, `data_benchmark_archive_completed`, `data_benchmark_restore_completed` record the benchmark ID and record ID with the standard actor and customer fields.
+- `data_benchmark_duplicate_requested`, `data_benchmark_duplicate_completed`, `data_benchmark_duplicate_failed` and corresponding `data_benchmark_duplicate_edition_*` events record the benchmark ID, copy scope when applicable, resulting edition ID on success and error code on failure. Keep free text, evidence and organisation details out of metadata.
+
 #### Data (CSV import / Google Drive / sync / geocode)
 
 - **`data_csv_uploaded`**
