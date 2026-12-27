@@ -134,7 +134,15 @@ function Inbox({ user }) {
   );
 }
 
-export function Delivery({ client, run, subject, purpose, log, baseline }) {
+export function Delivery({
+  archived,
+  client,
+  run,
+  subject,
+  purpose,
+  log,
+  baseline,
+}) {
   const manager = !subject;
   const [data, set] = useState(null),
     [error, fail] = useState(""),
@@ -256,41 +264,48 @@ export function Delivery({ client, run, subject, purpose, log, baseline }) {
                       ? "Superseded by new findings"
                       : "Draft"}
               </p>
-              {!current.approved && current.current && current.independent && (
-                <Button
-                  disabled={busy}
-                  onClick={() =>
-                    act(
-                      "approve",
-                      { report: current.id },
-                      "Approve report",
-                      "Approve this exact version for private delivery to this organisation.",
-                    )
-                  }
-                >
-                  Approve report
-                </Button>
-              )}
+              {!archived &&
+                !current.approved &&
+                current.current &&
+                current.independent && (
+                  <Button
+                    disabled={busy}
+                    onClick={() =>
+                      act(
+                        "approve",
+                        { report: current.id },
+                        "Approve report",
+                        "Approve this exact version for private delivery to this organisation.",
+                      )
+                    }
+                  >
+                    Approve report
+                  </Button>
+                )}
             </>
           )}
-          {field(
-            "recommendations",
-            "Recommendations for the organisation",
-            "area",
+          {!archived && (
+            <>
+              {field(
+                "recommendations",
+                "Recommendations for the organisation",
+                "area",
+              )}
+              <Button
+                disabled={busy || !(form.recommendations?.trim().length >= 5)}
+                onClick={() =>
+                  act(
+                    "compose",
+                    form,
+                    "Save individual draft",
+                    "Check that the recommendations contain no other organisation’s data.",
+                  )
+                }
+              >
+                Save individual draft
+              </Button>
+            </>
           )}
-          <Button
-            disabled={busy || !(form.recommendations?.trim().length >= 5)}
-            onClick={() =>
-              act(
-                "compose",
-                form,
-                "Save individual draft",
-                "Check that the recommendations contain no other organisation’s data.",
-              )
-            }
-          >
-            Save individual draft
-          </Button>
         </>
       )}
       {data && manager && (
@@ -341,61 +356,68 @@ export function Delivery({ client, run, subject, purpose, log, baseline }) {
                   </Button>
                 </Toolbar>
               ))}
-              <FieldGrid>
-                {field("user", "Representative account ID")}
-                {field("email", "Confirmed account email", "email")}
-                {field("verification", "How did you verify their authority?")}
-                {field("expires", "Expiry date (00:00 UTC)", "date")}
-              </FieldGrid>
-              <Toolbar>
-                <Button
-                  disabled={
-                    busy ||
-                    !form.user ||
-                    !form.email ||
-                    !form.verification ||
-                    !form.expires
-                  }
-                  onClick={() =>
-                    act(
-                      "grant",
-                      {
-                        ...form,
-                        user: form.user.trim(),
-                        report,
-                        expires: form.expires + "T00:00:00Z",
-                      },
-                      "Grant access",
-                      form.email +
-                        " will receive " +
-                        selected.name +
-                        " v" +
-                        selected.version +
-                        " until " +
-                        form.expires +
-                        ".",
-                    )
-                  }
-                >
-                  Grant access
-                </Button>
-                <Button
-                  disabled={busy}
-                  onClick={() =>
-                    act(
-                      "archive",
-                      { report },
-                      "Archive report",
-                      "Revoke all access to this version and retain its history.",
-                    )
-                  }
-                >
-                  Archive report
-                </Button>
-              </Toolbar>
+              {!archived && (
+                <>
+                  <FieldGrid>
+                    {field("user", "Representative account ID")}
+                    {field("email", "Confirmed account email", "email")}
+                    {field(
+                      "verification",
+                      "How did you verify their authority?",
+                    )}
+                    {field("expires", "Expiry date (00:00 UTC)", "date")}
+                  </FieldGrid>
+                  <Toolbar>
+                    <Button
+                      disabled={
+                        busy ||
+                        !form.user ||
+                        !form.email ||
+                        !form.verification ||
+                        !form.expires
+                      }
+                      onClick={() =>
+                        act(
+                          "grant",
+                          {
+                            ...form,
+                            user: form.user.trim(),
+                            report,
+                            expires: form.expires + "T00:00:00Z",
+                          },
+                          "Grant access",
+                          form.email +
+                            " will receive " +
+                            selected.name +
+                            " v" +
+                            selected.version +
+                            " until " +
+                            form.expires +
+                            ".",
+                        )
+                      }
+                    >
+                      Grant access
+                    </Button>
+                    <Button
+                      disabled={busy}
+                      onClick={() =>
+                        act(
+                          "archive",
+                          { report },
+                          "Archive report",
+                          "Revoke all access to this version and retain its history.",
+                        )
+                      }
+                    >
+                      Archive report
+                    </Button>
+                  </Toolbar>
+                </>
+              )}
             </>
           )}
-          {baseline && data.cost > 0 && (
+          {!archived && baseline && data.cost > 0 && (
             <>
               <Field label="Later assessment">
                 <Select

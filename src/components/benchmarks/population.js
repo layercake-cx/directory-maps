@@ -32,8 +32,8 @@ export function duplicateIds(rows) {
 }
 
 export function analyse(rows, draft) {
-  const excluded = new Set(draft.excluded);
-  const included = rows.filter((row) => !excluded.has(row.id));
+  const selected = new Set(draft.included);
+  const included = rows.filter((row) => selected.has(row.id));
   const counts = draft.segments.map(() => 0);
   const members = new Map();
   let overlap = 0,

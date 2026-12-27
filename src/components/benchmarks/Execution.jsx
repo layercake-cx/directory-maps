@@ -154,6 +154,7 @@ function Reconcile({ issue, save, busy }) {
 }
 
 export default function Execution({
+  archived,
   client,
   edition,
   preview,
@@ -464,9 +465,16 @@ export default function Execution({
         </Section>
       ) : null}
       {run && ["review", "failed"].includes(run.state) && (
-        <Review key={run.id} client={client} run={run.id} log={log} manage />
+        <Review
+          archived={archived}
+          key={run.id}
+          client={client}
+          run={run.id}
+          log={log}
+          manage
+        />
       )}
-      {status?.staff && routes.length > 0 && (!run || live) && (
+      {!archived && status?.staff && routes.length > 0 && (!run || live) && (
         <Pricing routes={routes} save={save} busy={busy} />
       )}
     </>
