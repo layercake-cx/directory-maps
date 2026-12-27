@@ -6,9 +6,9 @@ For a full product feature list (admin, analytics, integrations), see [FEATURES.
 
 > **Renamed (2026-11-14):** the admin you sign in to is now **Discover by Layercake** (it was Layercake Maps). The top bar has a new logo and no longer has a search box or a help icon. Published directory sites, sign-up and login pages, and emails still say Layercake Maps for now.
 
-## Benchmark populations (preview)
+## Benchmark populations
 
-Staff can enable **Benchmarks** in a customer's **Customer details**. Open **Benchmarks** in that customer workspace (`/admin/clients/:clientId/benchmarks`). Owners, primary contacts and managers use `/client/benchmarks` after signing in or refreshing the workspace.
+Benchmarks is available in production for opted-in customers. Use synthetic data for testing until evidence retention is agreed. Staff can enable **Benchmarks** in a customer's **Customer details**. Open **Benchmarks** in that customer workspace (`/admin/clients/:clientId/benchmarks`). Owners, primary contacts and managers use `/client/benchmarks` after signing in or refreshing the workspace.
 
 1. Choose **New benchmark**, enter a name and optionally describe its purpose.
 2. Choose **Copy from directory**. Filter by name, location or classification, select entries and copy. Repeat for another directory. Selections persist across filters within a directory. The copy keeps its own name, website, city, country and classification labels.
@@ -16,7 +16,7 @@ Staff can enable **Benchmarks** in a customer's **Customer details**. Open **Ben
 4. Name the edition. Use **Add segment** to match a city, country or classification. Check the distinct total, overlapping segments and missing fields. Matching names or websites are suggestions. Untick **Include** to exclude duplicates from this draft.
 5. Select **Save draft**. Choose **Benchmarks** in the workspace navigation or **All benchmarks** to leave the edition and use the workspace research library. Reopen the benchmark and select the saved edition to resume validation. New organisations join existing drafts automatically. Each draft remembers exclusions and rules.
 
-## Research library and edition validation (preview)
+## Research library and edition validation
 
 Open **Benchmarks** and scroll to **Research library**. Staff and customer managers can author directly. In **Research authors**, a manager can grant an existing signed-in team member access to the library, including a third-party operator. Refresh the workspace after a grant changes. This permission covers the library alone.
 
@@ -27,7 +27,7 @@ Open **Benchmarks** and scroll to **Research library**. Staff and customer manag
 
 Publishing here shares a definition with authorised workspace authors and managers. Validation leaves the edition editable. These actions make no external research calls, incur no provider charges and release no reports.
 
-## Research execution (staging preview)
+## Research execution
 
 **Approve and start spends customer funds.** To explore without spending, stop at **Calculate maximum**.
 
@@ -36,17 +36,17 @@ Publishing here shares a definition with authorised workspace authors and manage
 3. Validate the edition. Select a connected model for ordinary steps and a search-capable Anthropic model for search steps. Search and analysis share one call with up to one hosted search. **Calculate maximum** includes every organisation, step and allowed retry. Each attempt must fit the skill's own pence limit.
 4. Review the total, enter a spending cap in pounds and confirm **Approve and start**. This freezes one run per edition. A lower cap pauses the run when the next reservation cannot fit. Use a new edition for a new assessment. Leaving the page does not stop work.
 5. Reopen the edition to see settled, reserved and available amounts. **Pause** stops new dispatch. **Cancel run** closes remaining work after outstanding calls settle. Confirmed charges remain due. Status updates every ten seconds while active.
-6. On staging an owner or platform administrator can raise the total cap. Resume after checking funds, rates and connections. Staff must check uncertain attempts against the provider and record the final amount and receipt reference. Confirm zero only if the provider confirms no charge. Check queued work before resuming. A successful run ends at **Ready for review**.
+6. An owner or platform administrator can raise the total cap. Resume after checking funds, rates and connections. Staff must check uncertain attempts against the provider and record the final amount and receipt reference. Confirm zero only if the provider confirms no charge. Check queued work before resuming. A successful run ends at **Ready for review**.
 
-### Review and approve benchmark results (staging)
+### Review and approve benchmark results
 
 1. Open the saved edition once research finishes or fails. A manager can assign another workspace user to review that run. Remove access using the same switch.
 2. As the reviewer, open **Benchmarks → Assigned reviews**. Select the run, choose your access purpose and open an organisation. Private access is recorded. Management access alone does not open individual findings.
 3. Select **Review finding**. Check source dates, excerpts where available and conflicting evidence. Classify each source, record confidence and explain the decision. A score from 0 to 100 requires supporting evidence. Record gaps as missing. The edition rule excludes the weight, counts zero or requires further review. A genuine measured zero counts towards coverage.
-4. Check the weighted total and denominator against the question rows. The aggregate averages scored organisations equally, counting each once overall. A segment may overlap another. Staging uses a default minimum of five and hides comparisons that could isolate small groups.
+4. Check the weighted total and denominator against the question rows. The aggregate averages scored organisations equally, counting each once overall. A segment may overlap another. Discover uses a default minimum of five and hides comparisons that could isolate small groups.
 5. A manager saves an aggregate draft. An assigned reviewer who neither approved the run nor created the draft checks the version, audience and output. Approval requires resolved findings and a reportable aggregate. After a correction, refresh and create a new draft for approval. Prior decisions and approvals remain recorded. Approval does not publish or send a report.
 
-### Private reports and later entrants (staging)
+### Private reports and later entrants
 
 1. Assign two reviewers to the finished run. After resolving the organisation’s findings, one reviewer enters recommendations and saves an individual draft. The second opens the same organisation from **Assigned reviews**, checks the score, coverage and recommendations, and approves that version. The spending approver cannot approve the report.
 2. Ask the representative to sign in at `/benchmark-reports` on the Discover application and give you their account ID and confirmed email. Verify their authority independently, for example by contacting the organisation through a known channel. A listing claim alone conveys no report access.
@@ -958,6 +958,8 @@ An archived item's pages show a banner and are read-only: you can look around an
 | Action | Where |
 |--------|--------|
 | Sign up / Sign in | `/signup`, `/login` |
+| Create or review a benchmark | `/client/benchmarks` in an enabled workspace |
+| Open a private benchmark report | `/benchmark-reports` with an active grant |
 | View your maps | `/client` |
 | Create a map | My Maps → New map |
 | Add a map description | Map → Design → General → Description |
