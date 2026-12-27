@@ -68,7 +68,7 @@ gh pr create --title "…" --body "…"
 - **Never push directly to `main`** — always go through a PR.
 - The PR body should say what changed, why, and how to verify it.
 - Add a `docs/DEPLOYMENTS.md` entry (see below) in the same branch before opening the PR.
-- **One piece of work = one branch = one PR, including its deployment records.** Staging and production outcomes go in that same PR's `DEPLOYMENTS.md` entry, not in a separate docs-only branch afterwards. See "Deploy before you merge" under *Deployment log*.
+- **One piece of work = one branch = one PR, including its deployment records.** Start each separate fix on a fresh branch from current `main` and open its own PR. Staging and production outcomes go in that same PR's `DEPLOYMENTS.md` entry, not in a separate docs-only branch afterwards. See "Deploy before you merge" under *Deployment log*.
 - Leave the PR open for the user to review and merge. Do not merge it yourself unless the user explicitly asks.
 
 ### If you resumed a session from a summary and skipped the opening checks
@@ -130,11 +130,11 @@ Every time you implement a meaningful change — feature, fix, migration, config
 
 **Format:** newest entry at the top, use the template in `docs/DEPLOYMENTS.md`. Each entry is headed `## YYYY-MM-DD — [Staging | Production]`.
 
-### Deploy before you merge (so the log never needs a second branch)
+### Supabase migrations and Edge Functions before merge
 
-An Edge Function or migration deploy is not part of a merge, so if the production deploy happens *after* the PR merges, the log needs a follow-up edit, and that used to mean a second docs-only branch and PR for one paragraph. Don't do that. Order the work so the PR carries its own deployment record:
+The steps below apply to Supabase migrations and Edge Functions. For frontend changes, follow [Frontend deployment](#frontend-deployment). If a PR changes both, complete the approved Supabase steps before merging so the backend is ready when the frontend goes live.
 
-**Staging is pre-authorised.** Deploy ready frontend, Edge Function and database changes to staging without asking for separate approval. Follow the target verification, testing, migration and rollback procedures below. Respect any task-specific instruction to keep work local or read-only.
+**Staging is pre-authorised.** Use the automatic Vercel preview for frontend staging. Deploy ready Edge Function and database changes to staging without asking for separate approval. Follow the target verification, testing, migration and rollback procedures below. Respect any task-specific instruction to keep work local or read-only.
 
 1. Deploy to staging from the feature branch; write the `DEPLOYMENTS.md` entry (staging outcome, unchecked verification boxes) and commit it in the same branch.
 2. The user verifies staging and explicitly signs off on production (the production rules above are unchanged).
@@ -150,15 +150,13 @@ Vite + React (BrowserRouter) · Supabase · Google Maps · Resend · Stripe (par
 
 ## Frontend deployment
 
-**Vercel is the only production frontend.** A GitHub Pages deploy (`layercake-cx.github.io/directory-maps/`) used to run from `.github/workflows/deploy.yml` on every push to `main`; that workflow was removed on 2026-11-17, so merging to `main` no longer deploys anything. Any copy still at the github.io address is stale and is not updated.
+**Vercel deploys the frontend automatically through GitHub.** The `directory-maps` project serves [maps.layercake-cx.biz](https://maps.layercake-cx.biz). GitHub Pages was retired on 17 November 2026.
 
-1. **Vercel** (`maps.layercake-cx.biz`, the real branded domain real users hit) — a linked Vercel project (`directory-maps`), same static Vite build, **does not redeploy automatically on push to `main`**. Requires an explicit deploy:
-   - `npm run deploy:test` (`scripts/deploy-to-test.sh`, `npx vercel --yes`) — preview deploy, safe default.
-   - `npm run deploy:live` (`scripts/deploy-live.sh`, `npx vercel --prod --yes`) — **production** deploy, only after explicit user sign-off, same discipline as a database migration.
-   - Also has an SPA rewrite in `vercel.json` and, since Epic 3, a `middleware.js` at the repo root (Vercel Edge Middleware — the only server-side logic either frontend host runs).
-   - Requires an authenticated Vercel CLI session (`npx vercel login`) — an agent cannot do this step itself; ask the user to run it once per environment.
+1. Push the feature branch and open a PR. Check the Vercel preview for that commit and verify the affected flow against staging. For changes that require a deployment record, include the preview outcome and rollback target in the PR. Leave production verification pending until the merge.
+2. Follow the [PR and merge rules](#4--close-open-a-pr-do-not-merge-unilaterally). Merging into `main` triggers the production build, including for documentation-only merges. Do not run a separate frontend deploy or promote a branch build.
+3. After merging, check the Vercel status for the merge commit. Verify that the `directory-maps` deployment is Ready and current on the live domain. Smoke-test the affected routes and report the result. If the build fails, investigate and follow the separate fix branch workflow.
 
-**A frontend change reaches users only after `npm run deploy:live`** — merging to `main` does not deploy it.
+The app uses the SPA rewrite in `vercel.json` and Vercel Edge Middleware in `middleware.js`. The Git integration releases the frontend and middleware only. Supabase production changes still require explicit approval.
 
 ## Supabase CLI — use the installed binary, never `npx supabase`
 
