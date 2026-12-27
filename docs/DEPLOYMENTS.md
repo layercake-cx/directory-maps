@@ -15,7 +15,8 @@ Customers can manage a research programme, choose each study's participants and 
 - [x] Local PostgreSQL fixture, forward and rollback rehearsal, two-customer and frozen-copy tests passed. Staff and manager component journeys passed. Isolated browser fixture loaded all four tabs with a clean console. Existing port 5173 was left alone.
 - [x] Staging `beqejxneehilplrtpntn` applied only `20261227183000_benchmark_configuration.sql`. CLI 2.75 lacks raw SQL and its temporary login lacked privileges. CLI 3.8 could not authenticate through Keychain. Used the documented fallback after local transaction rehearsal. Staging plan matched, atomic row-count, RLS and orphan checks passed and repeat plan was current.
 - [x] 17 Node tests, UI check and build passed. Existing sortable duplicate key and bundle size warnings remain.
-- [ ] Automatic preview and signed-in staging verification.
+- [x] [Automatic preview](https://directory-maps-git-feat-2026-12-27-benchm-d32e50-layercake-apps.vercel.app/client/benchmarks) for PR #375 built successfully. The admin and customer routes served the same Component 1 bundle using the staging Supabase project.
+- [ ] Signed-in staging verification by the product owner.
 - [ ] Production database approval, migration, merge and automatic frontend verification.
 
 Rollback by backing up settings and copied method selections, restoring archived benchmarks with approval, applying `supabase/migrations/_20261227183000_benchmark_configuration.rollback.sql` and reverting the PR to `9780c81`. This removes the new configuration fields and restores automatic inclusion for future additions. Existing study and research rows remain.
