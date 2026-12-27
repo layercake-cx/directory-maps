@@ -6,26 +6,6 @@ This document describes **all major features** in the application: what they do,
 
 ---
 
-## Benchmark populations — Phase 1 preview
-
-Customer opt-in via `benchmarks` in Customer details. Staff and customer managers can create benchmarks, copy active directory entries, maintain local organisations, and save draft editions with segment previews. [Usage](USER_GUIDE.md#benchmark-populations-preview) · [Planning baseline](DISCOVER_BENCHMARKS.md). Both workspaces use `src/components/benchmarks/Benchmarks.jsx` and the authenticated `benchmark_workspace` RPC. Research, frozen editions and reports are later phases.
-
-## Benchmark research library — Phase 2 preview
-
-The existing Benchmarks switch includes personal skill and methodology drafts, immutable published versions and workspace author assignments. The `benchmark_methods` RPC checks scope and validates publication and edition inputs. The last validated selection is stored per edition. Only managers and staff can validate populations. [User guide](USER_GUIDE.md#research-library-and-edition-validation-preview) · [Backlog B06–B08](DISCOVER_BENCHMARKS_BACKLOG.md). Execution and freezing start in Phase 3.
-
-## Private benchmark reports — Phase 5 staging preview
-
-The Benchmarks switch covers independently approved individual reports, verified representative grants, revocation, expiry and archive. A signed-in user can open or download each granted version from `/benchmark-reports`. Direct entrants use separately capped research with the original method and approved comparison. [Guide](USER_GUIDE.md#private-reports-and-later-entrants-staging) · [Recovery](DISCOVER_BENCHMARKS_OPERATIONS.md)
-
-## Benchmark review — Phase 4 staging preview
-
-Assigned reviewers trace findings to dated sources, classify contradictory evidence and explain scoring decisions. Managers can draft aggregate reports with coverage and suppression. Independent approval binds a version to its inputs, output and internal audience. [Review guide](USER_GUIDE.md#review-and-approve-benchmark-results-staging)
-
-## Benchmark execution — Phase 3 staging preview
-
-Customer routes, verified GBP ceilings, edition snapshots, persistent dependent jobs, reservation accounting, recovery and controls. Shared across staff and customer management through `Execution.jsx`. See [operator guide](USER_GUIDE.md#research-execution-staging-preview). Research now runs after explicit paid approval. Review and release remain separate.
-
 ## 1. Architecture overview
 
 ```mermaid
@@ -664,8 +644,24 @@ Layercake is moving AI usage onto the customer's own provider account (customers
 - **Integrations area** (stage 2, flag `integrations`): `/client/integrations` and the admin customer's Integrations tab. Connect, test, replace and disconnect Anthropic / OpenAI / Gemini keys via `manage_client_integrations`. Keys are tested before saving, stored in Supabase Vault (write-only, last-four hint), and never logged or returned. OpenAI and Gemini adapters are new and have not been exercised against the live APIs yet; the Test connection button is the first real call.
 - **Model configuration and bulk-run tooling** (stage 3): `AiFeaturesConfig.jsx` in the Integrations AI tab lets an organisation pick a default provider and, per feature, "recommended model" (default) or a manual provider + model, with £-tier cost guidance, rationale text from `ai_capability_profiles`, and advisory "not recommended for this task" notes that never block. Saved through `manage_client_integrations` (`save_model_config`) into `ai_model_configuration` (product-level rows for Directory Maps features, organisation default row for provider). The feature → capability mapping lives in one registry (`_shared/ai/features.ts`). `get_ai_route_preview` shows what each feature would run on right now (via the gateway's credential-free `planRoute`) and powers the unavailable states: Generate-with-AI buttons, bulk actions and Help me choose explain a missing provider instead of failing. Bulk confirm dialogs show records, provider/model and a usage-band/cost estimate from the organisation's own usage history; finished runs show requests, tokens, failures and a reason, with **Retry failed** (`retry_failed_entry_*_jobs`) and automatic reclaim of jobs stuck in processing (15 min, 3 attempts).
 - **Usage dashboard** (Phase 5): Integrations → **AI usage** (`AiUsageTab.jsx`, client portal and admin customer detail) reads `get_ai_usage_summary`, a security-invoker SQL function that aggregates `ai_usage_events` in the database (totals, by feature, by directory, by provider/model/connection, by UTC day) for a period, with optional directory and provider filters. Shows Layercake-attributable usage only (explicitly not total provider-account usage), the customer-vs-Layercake-account split, failed requests, and estimated cost only where the model price was known (partial estimates are marked "≥" and the uncosted request count is stated; amounts in different currencies are never added). Estimated cost stays blank until model prices are filled into `ai_models`.
-- **Not yet built:** a maintained source/admin screen for model prices (so cost estimates appear), per-directory model overrides (the schema and resolver support them), model-efficiency comparisons ("this would have cost £X on a premium model"), and removal of the Layercake key.
+- **Not yet built:** a general model price catalogue for cost estimates (benchmark rates are verified separately), per-directory model overrides (the schema and resolver support them), model-efficiency comparisons ("this would have cost £X on a premium model"), and removal of the Layercake key.
 - Data model: `integrations`, `integration_credentials`, `ai_models`, `ai_capability_profiles`, `ai_model_configuration`, `ai_usage_events`. The model catalogue and recommendations are data, editable without a release.
+
+### 4.4o Discover Benchmarks
+
+**In production since 26 December 2026, off by default.** Layercake staff enable **Benchmarks** in **Customer details** for an active customer. The same workspace serves staff and customer managers. Select **Benchmarks** again to return to the list. If an edition has unsaved changes, choose **Stay** or **Leave page**. The 27 December fixes also keep workspace navigation available if the benchmark panel fails.
+
+| Capability | Who can use it and what happens |
+|---|---|
+| [Organisations and editions](USER_GUIDE.md#benchmark-populations) | Staff, owners, primary contacts and managers create benchmarks. Add organisations directly or copy selected entries from the customer's directories. Each copy belongs to that benchmark. Editing it leaves the directory unchanged. Edition drafts record exclusions and segment rules for city, country or classification. |
+| [Research library](USER_GUIDE.md#research-library-and-edition-validation) | Managers and staff can assign authors. Authors keep personal drafts and publish immutable skill and methodology versions within the customer workspace. Skills define instructions, typed fields, tools and limits. Methodologies link questions to skill versions, evidence rules, dependencies and weights. Managers and staff validate the edition before execution. |
+| [Budgeted research](USER_GUIDE.md#research-execution) | Staff verify customer model rates. **Calculate maximum** gives a quote. **Approve and start** freezes the edition and authorises paid work. Background tasks reserve funds, settle actual charges and pause for insufficient budget or uncertain charges. Owners and platform admins can raise the cap. |
+| [Evidence, scoring and review](USER_GUIDE.md#review-and-approve-benchmark-results) | Assigned reviewers record an access purpose, inspect dated evidence and classify supporting or conflicting sources. They enter scores and explanations. The system applies weights and missing-evidence rules and shows coverage. Overall results count each organisation once. Segment comparisons suppress small or inferable groups, with a default minimum of five. |
+| [Private reports and later entrants](USER_GUIDE.md#private-reports-and-later-entrants) | Managers draft internal aggregates. Assigned reviewers prepare individual reports with recommendations. The approving reviewer must be assigned to the run and must be independent of both the report author and the spending approver. A manager verifies the representative and grants access to one approved version. A later entrant gets a separately budgeted assessment against the approved reference version, preserving the original cohort. |
+
+**Access and delivery.** A listing claim grants no report access. The same login can hold separate grants across customers. Opening or downloading a text report checks the current grant. Expiry, revocation and archive block further retrieval. Previously downloaded files remain with the recipient. Private findings, recommendations and scores stay outside public maps, directory publishing and search.
+
+**Release limits.** Production deployment is complete. Signed-in end-to-end testing, live provider billing, concurrent worker checks and operational alerts remain outstanding. The current disclosure and approval rules await policy confirmation. Evidence expiry awaits a retention decision. Use synthetic data for testing. Mandatory MFA and paid participation are deferred. See [operations and recovery](DISCOVER_BENCHMARKS_OPERATIONS.md) and [deployment history](DEPLOYMENTS.md).
 
 ---
 
@@ -696,8 +692,8 @@ Files: `EmbedMap.jsx`, `PublishedMapView.jsx`, `DirectoryMap.jsx`, `contactMessa
 Since the admin shell redesign's Phase 3 (2026-09-29), `/admin/clients/:clientId/...` pages render
 inside the same client-context (teal) shell as the real client portal, with a "Staff view" chip
 and a staff-only "Customer account" rail item — see `docs/design/admin-shell/INFORMATION_ARCHITECTURE.md`
-§4. `AdminClientDetail.jsx`'s 8 tabs (Maps, Directories, Categories, Entitlements, Customer
-details, Users, Messaging, Domains) are now route-driven (`/admin/clients/:clientId/:tab`) instead
+§4. `AdminClientDetail.jsx`'s sections (Maps, Directories, Benchmarks, Categories, Entitlements,
+Customer details, Users, Messaging, Domains and Integrations) are now route-driven (`/admin/clients/:clientId/:tab`) instead
 of local component state, so each is directly linkable/bookmarkable; the bare `/admin/clients/:id`
 URL is still the "Maps" default. All other `/admin/*` routes (Customers, All maps, Logs, etc.)
 render in the platform (ink) context, unchanged.
@@ -705,8 +701,8 @@ render in the platform (ink) context, unchanged.
 | Feature | Route | Description |
 |---------|-------|-------------|
 | Customers | `/admin/clients` | Search, create, delete clients; `FeaturePanel` with Views (All/plan/"with beta access") and Recently viewed |
-| Customer detail | `/admin/clients/:id[/:tab]` | Edit org, contacts, maps; `subscription_active_override`; tabs: `maps` (default) · `directories` · `categorisations` · `entitlements` · `details` · `users` · `messaging` · `domains` — each its own URL |
-| Customer account panel | `/admin/clients/:id/details`, `/admin/clients/:id/entitlements` | Staff-only `FeaturePanel` (Customer details, Entitlements) shown automatically on those two routes |
+| Customer detail | `/admin/clients/:id[/:tab]` | Edit org, contacts, maps; `subscription_active_override`; tabs: `maps` (default) · `directories` · `benchmarks` · `categorisations` · `entitlements` · `details` · `users` · `messaging` · `domains` · `integrations` — each its own URL |
+| Customer workspace navigation | `/admin/clients/:id[/:tab]` | `CustomerWorkspaceFeaturePanel` links the customer sections, including Benchmarks and Integrations. Staff manage the Benchmarks switch in Customer details. |
 | New customer | `/admin/clients/new` | Create organisation (name + slug) |
 | Add customer user | `/admin/clients/:id/users` | Send invite to create account/set password; contact links after invite acceptance |
 | Contact detail | `/admin/clients/:id/contacts/:contactId` | Per-contact admin view |
@@ -732,6 +728,11 @@ Files: `src/pages/admin/*`, `AdminGate.jsx`, `clientAuth.js`, `src/components/sh
 
 | Table | Purpose |
 |-------|---------|
+| `benchmarks`, `benchmark_organisations`, `benchmark_editions` | Customer-owned benchmarks, local copies and edition settings |
+| `benchmark_definitions`, `benchmark_authors`, `benchmark_method_previews` | Versioned skills and methodologies, author access and validated inputs |
+| `benchmark_runs`, `benchmark_tasks`, `benchmark_attempts`, `benchmark_rates`, `benchmark_run_events`, `benchmark_dispatch_keys` | Frozen runs, task leases, budgets, receipts and dispatch |
+| `benchmark_reviewers`, `benchmark_review_events`, `benchmark_decisions`, `benchmark_disclosure_rules`, `benchmark_report_versions`, `benchmark_approvals` | Review scope, access history, scoring inputs, aggregate suppression and approval |
+| `benchmark_individual_reports`, `benchmark_access_grants`, `benchmark_later_assessments` | Private versions, time-limited grants and links to reference editions |
 | `clients` | Organisations (slug, subscription override, Resend fields) |
 | `contacts` | Users linked to clients (role, permissions) |
 | `profiles` | Auth user metadata; `role = admin` for platform admins |
@@ -773,6 +774,8 @@ View: `public_listings` for anon-safe listing reads on embed.
 
 ### 7.2 Security (RLS)
 
+The five benchmark migrations dated 24 and 26 December 2026 create 21 RLS-protected tables. API clients use scoped functions. The functions check the active customer, enabled override and applicable role, assignment or recipient grant. The worker uses a separate dispatch ticket. See the [SQL fixtures](../supabase/tests/benchmark_fixture.psql) for access and isolation checks.
+
 | Migration | Purpose |
 |-----------|---------|
 | `20260315100000_enable_rls_policies.sql` | Initial RLS |
@@ -786,6 +789,8 @@ View: `public_listings` for anon-safe listing reads on embed.
 
 | Function | Purpose |
 |----------|---------|
+| `benchmark_workspace`, `benchmark_methods` | Manage populations, publish versions and validate editions |
+| `benchmark_execution`, `benchmark_review`, `benchmark_delivery` | Control research, review evidence, approve reports and enforce participant access |
 | `is_client_slug_available` | Signup slug check |
 | `get_team_invitation_preview` | Public invite details for signup/login pages (anon) |
 | `create_team_invitation` | Owner/manager creates pending invite |
@@ -800,6 +805,7 @@ View: `public_listings` for anon-safe listing reads on embed.
 
 | Function | Purpose |
 |----------|---------|
+| `process_benchmark_tasks` | The scheduled dispatcher issues single-use tickets. The worker claims eligible tasks via `benchmark_worker`, checks dispatch eligibility and settles reservations. |
 | `geocode_address` | Single-address geocode |
 | `geocode_listings` | Batch geocode for a map |
 | `google_oauth_start` / `google_oauth_callback` | Sheets OAuth |
@@ -822,6 +828,7 @@ Shared utilities: `supabase/functions/_shared/`.
 
 | Service | Used for | Config |
 |---------|----------|--------|
+| **Benchmark AI providers** | OpenAI, Gemini or Anthropic for model calls. Hosted public search requires Anthropic. Direct page retrieval reads one supplied HTTPS page. | Customer connection under Integrations and verified benchmark rates |
 | **Google Maps JS** | Map display, embed | `VITE_GOOGLE_MAPS_API_KEY` |
 | **Google Geocoding** | CSV/Sheets/listings | `GOOGLE_GEOCODING_API_KEY` (edge) |
 | **Google Drive/Sheets** | Live data sync | OAuth secrets on edge functions |
@@ -872,7 +879,8 @@ Shared utilities: `supabase/functions/_shared/`.
 | Directory entry layout designer (DIR-E6) | **Deployed to staging + production 2026-08-27** | `entry_templates` (new table, docs/DIRECTORIES.md §4.4) holds an ordered `layout_json` block list per directory, with multi-template support from v1 (a template can target a specific group or category term, resolved term > group > default). `EntryLayoutDesigner.jsx` (client + admin) — native HTML5 drag-and-drop block reordering (no new dependency added), live preview against a real entry, block palette extended beyond the original 6-block spec to cover every entry-extras content type Phase 2 added (evidence/media/accreditations/links/tiles), plus a `logo` block that renders `directory_entries.logo_url` for the first time (that field existed but was never rendered anywhere before this). `generate_directory_site` resolves and renders the applicable template per entry; a directory with no `entry_templates` rows renders with the exact pre-existing block order (verified via a standalone resolution-order test) — content and order are unchanged for every directory that hasn't opened the designer, though incidental HTML whitespace inside the merged contact-details block differs in some cases (no visual or functional effect). Category-tag blocks link to `?<key>=<slug>` on the directory index in preparation for DIR-E7's faceted filtering, which doesn't read that parameter yet. No per-entry interactive map embed (`address_map` renders text only, same as before). |
 | Experience: Look & feel + Entry pages | **Built 2026-10-30 (branch `feat/2026-10-30-experience-look-and-feel`, frontend only)** | Replaces the single Design page. `DirectoryBrandingPanel.jsx` and `EntryLayoutDesigner.jsx` are superseded by `src/components/experience/LookAndFeelPage.jsx` (seven `?tab=` deep-linked ARIA tabs over one unsaved draft, live region-highlighting preview, four-tier contrast badges, one Save/Discard bar, unsaved-change guard) and `EntryPagesPage.jsx` (template selector with usage counts, inline headings, keyboard reorder, entry-picker preview). `/design` redirects to `/look-and-feel`. No migration; `theme_json.footerLinkedToHeader` is a UI-only flag. Per-section Show/hide (`hidden: true` in `layout_json`) followed in a second PR: `generate_directory_site` skips hidden blocks, `ENTRY_TEMPLATE_VERSION` 9. |
 | Directory browse/entry redesign (Claude Design concept, layout only) | **Deployed to staging + production 2026-09-14** — no live client directories exist yet to verify against | Rebuilds the directory homepage/entry page layout to a new design concept — colour/font/radius tokens untouched (all 5 branding presets keep their look), only structure changes. **Phase 0** (categorisation facet kinds): `categorisations.field_type` (multi_select/single_select/boolean) + `categorisation_attachments.sort_order`, admin UI updated, applied to staging. **Phases 1–2** (landing page + list/map toggle, built together): the single keyword-search + card-grid homepage from the DIR-E3 visual rebuild (row above) is replaced by a filter rail (tag/select/switch controls per categorisation), a result toolbar (exact count-line copy, removable filter chips, Clear all, List/Map toggle), row-based results, and a ported intent-search/scoring algorithm (replacing plain substring search). The Map option swaps the results column for the existing map `<iframe>` at full width (no map-component changes) with a floating count chip; the rail persists across both views. Shareable/bookmarkable filtered URLs (closes DIR-E7-S3). **Phase 3** (entry page): a fixed header band (logo/name/description/tags/actions, pulled out of the reorderable DIR-E6 block list), a sticky jump-chip bar driven by an optional per-block section label (new in `layout_json`), and an automatic right aside — Location (optional Google Static Maps thumbnail + link to the attached map), Directory attributes (every attached single-select/boolean categorisation, including "—"/"No" rows), a chip block per multi-select categorisation the entry holds, and up to 4 Related entries ranked by shared categorisation terms. Caught and fixed a real duplicate-heading bug (the `evidence` block's own hardcoded `<h2>`) via the preview script before it reached any real directory. **Phase 4** (final): at ≤640px the filter rail becomes a bottom-sheet drawer (same convention as `PublishedMapView.jsx`'s mobile sheet) with a "Filters (n)" trigger, sticky Filters/Clear/Show N header, live count; global `:focus-visible` outline added on every interactive element. All phases verified via a local preview script (`supabase/functions/generate_directory_site/preview.ts`, `deno run`) at desktop/tablet/mobile widths — no Supabase project needed to iterate on this Edge Function's HTML output. Deployed to staging then, with explicit user sign-off ("no live client directories yet"), to production on 2026-09-14 — the migration and Edge Function are both live; nothing has exercised the new layout against a real directory yet since none exist. **Update 2026-09-18**: replaced the mutually-exclusive List/Map toggle with a permanent side-by-side layout on desktop (≥901px) — `.dir-results`/`.dir-map-pane` now render together via the existing `.dir-body` flex row, with the List/Map toggle retained but scoped to ≤900px only (CSS-gated, no JS branching). The embedded map iframe also gets a new `hideListPanel=1` flag (`EmbedMap.jsx`) that forces `showListPanel` off regardless of the map's own `show_list_panel` setting, so the map no longer renders its own duplicate search box/filter chips/results list inside the directory embed — only its native controls (zoom, clustering) remain, correctly repositioned via `PublishedMapView.jsx`'s existing `showListPanel`-driven control offset. Filter-to-pin sync (`postMessage`) was already working and is unchanged. **Update 2026-09-18 (2)**: on desktop (≥901px), the filter rail no longer sits as a fixed 250px column beside results and map — it's now a full-width, wrapping horizontal bar above them, and results/map (wrapped in a new `.dir-content-row`) split two-thirds/one-third instead of the previous even 50/50, so results aren't squeezed as narrow. Tablet (641–900px) and mobile (≤640px) — stacked rail, List/Map toggle, and the mobile drawer — are unchanged; no JS changes were needed. Verified via the same local preview script at desktop/tablet/mobile widths, not yet deployed. **Update 2026-09-21**: homepage result rows drop the third (address/category) column. Address and single-choice category sit under the description; the logo cell is a full-height column whose panel background fills the cell (208px wide on desktop, 64px below that) with the mark centred. **Update 2026-09-28 (entry page redesign)**: rebuilt the fixed entry-page chrome from Phase 3 per a new design brief fixing four named problems (narrow square logo, cramped H1, contact info buried below the map, duplicated actions). Logo tile is now landscape (360×160 desktop, full-width 140px on mobile, initials fallback when no logo). Hero adds a one-line summary (meta description, or the first sentence of the entry's notes) and a chip rail (one per single-select/true-boolean categorisation the entry holds) — additive to, not replacing, the existing "Directory attributes" table. Breadcrumb upgraded from a plain back-link to Directory → category → name, with matching `BreadcrumbList` JSON-LD. All header action buttons (Visit website, Make an Enquiry, Show on map, Claim this listing) moved into a new sidebar Contact & address panel (website + domain + address + enquiry) above the map card, so each action appears exactly once; Claim this listing is now a quiet text link under the map. Related entries moved from a compact aside list to a full-width 4-up card section below the two-column layout. The map card embeds the directory's attached interactive map focused on that entry's own pin (new `focus=<entry.id>` param on `EmbedMap.jsx`, reusing its existing internal `centerOnListingId` pan/zoom/select mechanism — zoom defaults to 15, `gestureHandling="cooperative"` was already the embed's default) when one is attached, falling back to the pre-existing static thumbnail otherwise. `logo`/`heading`/`address_map`/`contact_details` are now all no-op block types in the designer (previously only `logo`/`heading` were). Because none of this is a data change, `chromeHash` (`generate_directory_site/index.ts`) gained a `templateVersion` field (`builders.ts`'s `ENTRY_TEMPLATE_VERSION`) so an already-published directory's next ordinary Publish picks up the new template — without it, a directory whose entries/categorisations/settings hadn't otherwise changed would have kept serving the old layout indefinitely. Verified via the local preview script at desktop/mobile widths; not yet exercised against a real staging directory's attached map. |
-| Feature flags | **Deployed** | Registry + per-org overrides + `get_my_feature_flags()` resolver; admin toggle on customer detail; used to gate Directories/Categorisations |
+| [Discover Benchmarks](#44o-discover-benchmarks) | **In production, customer opt-in** | All five phases deployed. See the release limits in §4.4o before using live evidence. |
+| Feature flags | **Deployed** | Registry + per-org overrides + `get_my_feature_flags()` resolver; admin toggle on customer detail; used to gate Directories/Categorisations and Benchmarks |
 | Entitlements (plans/features/overrides) | **Deployed** | `products`/`plans`/`features`/`plan_features`/`client_overrides` + `get_my_entitlements()`/`get_client_entitlements()` resolvers; server-side enforcement (triggers on `maps`/`contacts`/`listings`, view-level gate for messaging); admin Entitlements tab for plan assignment + per-client overrides; shared `EntitlementGate`/`EntitlementUsageHint` UI kit. Catalog so far: `max_maps`, `messaging`, `seats`, `data_rows` |
 | Add-ons (buy more seats/rows/etc.) | **Not started** | Planned: let customers purchase additional seats, data rows, etc. beyond their plan's included amount. The `client_overrides` mechanism can already represent "this client gets more than their plan default" (that's how admin-granted grants and messaging grandfathering work today) — an add-ons feature would need a self-serve purchase flow (Stripe) that creates/extends the right override automatically, plus a way to distinguish a *purchased* add-on from an *admin-granted* one (billing implications, renewal/expiry, invoicing) |
 | Intent-Based AI Search (Epic 2) | **Removed (2026-09-06)** | Was deployed to staging + production, hidden behind the `ai_search` feature flag, never released to customers. Removed in full (schema, both Edge Functions, chat UI, flag/entitlement) — superseded by directory-level AI content generation (§4.4g). See §4.4d. |
@@ -911,6 +919,9 @@ Shared utilities: `supabase/functions/_shared/`.
 | `/client/directories/new` | `ClientDirectoryNew` |
 | `/client/directories/:directoryId` (+ nested `entries`, `pages`, `categories`, `accreditations`, `design`, `search`, `claims`, `email-sending`, `analytics`, `settings`, `seo`, `publishing`, `integrations`) | see `src/components/directoryPanel/*Route.jsx` (admin shell redesign, Phase 2) |
 | `/client/categorisations` | `ClientCategorisations` |
+| `/client/benchmarks` | `ClientBenchmarks` in `src/components/benchmarks/Benchmarks.jsx`. Workspace access depends on role and assignments. |
+| `/admin/clients/:clientId/benchmarks` | `AdminClientDetail` renders the shared `Benchmarks` workspace. |
+| `/benchmark-reports` | `ParticipantReports` in `src/components/benchmarks/Delivery.jsx`. Signed-in recipients see their active grants. |
 | `/admin/clients` | `AdminClients` |
 | `/admin/maps` | `AdminMaps` |
 | `/admin/clients/:clientId/maps/:mapId` | `AdminMapDashboard` |
