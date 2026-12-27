@@ -74,8 +74,14 @@ if [ -z "$mantine" ]; then ok "no @mantine/core imports outside src/components/u
 dialogs=$(grep -rEn 'window\.(confirm|alert)\(|(^|[^.A-Za-z_])(confirm|alert)\(' --include='*.jsx' --include='*.js' "${PATHS[@]}" "${EXCLUDES[@]}" 2>/dev/null | grep -v '^src/components/ui/' | grep -v 'await confirm(')
 if [ -z "$dialogs" ]; then ok "no window.confirm / alert (use useConfirm / Dialog)"; else bad "native dialogs (use useConfirm / Dialog)"; printf '%s\n' "$dialogs" | head -20 | sed 's/^/          /'; fi
 
-# Emoji used as UI. -P is not available in every grep (macOS), so skip quietly if it isn't.
-emoji=$(grep -rnP '[\x{2300}-\x{23FF}\x{2600}-\x{27BF}\x{1F300}-\x{1FAFF}]' --include='*.jsx' "${PATHS[@]}" "${EXCLUDES[@]}" 2>/dev/null)
+# Use the same Unicode properties on Linux and macOS. A keyboard shortcut
+# (⌘) or text check mark (✓) is not an emoji presentation.
+emoji=$(grep -rn '' --include='*.jsx' "${PATHS[@]}" "${EXCLUDES[@]}" | node --input-type=module -e '
+  import { createInterface } from "node:readline";
+  for await (const line of createInterface({ input: process.stdin })) {
+    if (/\p{Emoji_Presentation}|\p{Emoji}\uFE0F|\u20E3/u.test(line)) console.log(line);
+  }
+') || bad "could not scan UI for emoji"
 if [ -z "$emoji" ]; then ok "no emoji in UI"; else bad "emoji in UI"; printf '%s\n' "$emoji" | head -20 | sed 's/^/          /'; fi
 
 # Report-only numbers.

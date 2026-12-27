@@ -221,3 +221,33 @@ test("changing an unrelated test cannot substitute for a missing log", () => {
     ]).errors.length,
   );
 });
+
+test("UI scanner distinguishes text symbols from emoji on Linux and macOS", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "ui-policy-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const sub of [
+    "scripts",
+    "src/pages/admin",
+    "src/pages/client",
+    "src/components",
+  ]) {
+    mkdirSync(join(dir, sub), { recursive: true });
+  }
+  writeFileSync(
+    join(dir, "scripts/check-ui.sh"),
+    readFileSync(new URL("./check-ui.sh", import.meta.url)),
+  );
+  const file = join(dir, "src/components/Example.jsx");
+  const run = () =>
+    execFileSync("bash", ["scripts/check-ui.sh"], { cwd: dir, stdio: "pipe" });
+  writeFileSync(file, "<span>⌘J ✓</span>");
+  assert.match(run().toString(), /All UI checks passed/);
+  for (const glyph of ["🌍", "⚠️"]) {
+    writeFileSync(file, "<span>" + glyph + "</span>");
+    assert.throws(
+      run,
+      (e) =>
+        e.status === 1 && e.stdout.toString().includes("FAIL  emoji in UI"),
+    );
+  }
+});
