@@ -8,6 +8,97 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-27 — [Staging + Production] Benchmarks navigation
+
+Verified [staging](https://directory-maps-19rzgq1xm-layercake-apps.vercel.app/client/benchmarks) and promoted approved deployment `dpl_E2btrS4TAnvNGDhR88q7W3aGAC5o`. Both live routes served the verified production bundle. Selecting Benchmarks again returns to the list on the same URL. Only links that reset the view opt into the unsaved changes warning on same-page clicks. Local React simulations covered the admin customer sidebar, staff rail and customer manager rail, including staying, leaving and reopening the saved edition. Frontend only. Roll back to production deployment `dpl_ATFeGUJLSzpuujjkpfrFF4yF7ATu` or staging deployment `dpl_6schm3o6ZewWJjSmff3cUWeoZgpQ`.
+
+## 2026-12-27 — [Staging + Production] Return to All benchmarks
+
+Reproduced the undefined organisation list after saving an edition and returning to the list. Reset the edition and lock on exit and contain benchmark errors within the workspace. Local synthetic React workflow failed before the fix and passed afterwards, including reopening and validating the saved edition. Forced an invalid library response locally and confirmed navigation to Integrations still rendered. [Staging preview](https://directory-maps-cy6p6ca0w-layercake-apps.vercel.app/client/benchmarks) Ready, both admin route requests and bundle returned 200. Confirmed staging target and fix in the bundle. Frontend only. On user approval, promoted production deployment `dpl_ATFeGUJLSzpuujjkpfrFF4yF7ATu`. Both live admin routes served the checked production bundle byte-for-byte. Signed-in regression testing used local fixtures.
+
+Roll back to the [previous preview](https://directory-maps-2gdwco63u-layercake-apps.vercel.app/client/benchmarks) or production deployment `dpl_Ff8diXqN4f7PGdnTFLzo1Q5QRYBJ` as appropriate.
+
+## 2026-12-26 — [Production] Discover Benchmarks, default off
+
+User authorised production testing in place of their own staging walkthrough, conditional on low impact to existing accounts. No customer enablement, research runs or changes to login policies, public generators or existing workers. Production plan verified against current main `a1e21a8` with exactly the five staging benchmark migrations. Local transaction rehearsal passed, remote CLI used migration plan and embedded integrity checks. Shared frontend regression risk remains. Pre-deploy login, client maps and UK Associations responded 200. Ethical Elephant Sanctuaries already returned the archive response (410).
+
+**Live at 20:46 UTC.** All five migrations applied to `gxixwdjfmegxcxfeflro` with integrity checks and a clean follow-up plan. Deployed only `process_benchmark_tasks`. Missing and invalid tickets returned 403. Anonymous access denied on 21 new tables and five RPCs. No production customer overrides created. Default-off verified from applied SQL. Privileged flag readback returned 401. Existing CLI workspace remains on staging.
+
+Vercel `dpl_Ff8diXqN4f7PGdnTFLzo1Q5QRYBJ` promoted after checking its production project and publishable key. Live JavaScript matched the checked bundle. Login, maps, directories, benchmarks and participant routes returned 200. Auth settings returned 200 with email enabled. Public UK Associations HTML and the archived site response matched pre-deploy bytes. Local SQL suite and 119 Deno tests passed. Signed-in login, editing and real paid research remain untested on production.
+
+Rollback by restoring Vercel deployment `dpl_3bboMv2nKYaFBbtv7gqaztcpSSxa`. Disable overrides, pause and reconcile outstanding work, then use the five matching underscore-prefixed rollback files in reverse order, starting with delivery. Retain history. Remove only the new process_benchmark_tasks worker after dispatch is stopped.
+
+## 2026-12-26 — [Staging] Private benchmark delivery
+
+[Phase 5 manager preview](https://directory-maps-2gdwco63u-layercake-apps.vercel.app/client/benchmarks) · [Participant portal](https://directory-maps-2gdwco63u-layercake-apps.vercel.app/benchmark-reports) · `feat/2026-12-24-benchmark-populations`. Adds private reports, timed grants, archive and later assessments. Uses the existing worker. No customer grants or paid runs created by deployment.
+
+Local SQL migration and rollback rehearsal, two-customer fixtures, simulated dispatch, settlement, reviewer and participant access checks. CLI 2.75 lacks raw SQL and 3.8 waits for Keychain. The staging dry-run plan listed only `20261226200000_benchmark_delivery.sql`. Applied to layercake-maps-test with atomic integrity checks. The follow-up plan was clean.
+
+- [x] Build, UI checks, 116 Deno tests, seven Node tests, local reviewer draft and participant revocation simulations passed. The simulation did not connect to admin telemetry.
+- [x] Preview Ready. Both routes and JS returned 200. Staging project verified in bundle. No private fixture markers found in the bundle. Anonymous requests denied on all three new tables and five delivery actions.
+- [ ] Signed-in staging walkthrough, concurrent database claims, generated public site and live search verification, evidence expiry policy and operational alerts.
+
+[Operations and outstanding checks](DISCOVER_BENCHMARKS_OPERATIONS.md).
+
+Rollback by pausing separate assessment runs and settling outstanding charges. Restore the [Phase 4 preview](https://directory-maps-9xsci1ubx-layercake-apps.vercel.app/client/benchmarks) and apply `_20261226200000_benchmark_delivery.rollback.sql` to disable the RPC and preserve history.
+
+---
+
+## 2026-12-26 — [Staging] Benchmark evidence and approval
+
+[Phase 4 preview](https://directory-maps-9xsci1ubx-layercake-apps.vercel.app/client/benchmarks) · `feat/2026-12-24-benchmark-populations`. Adds assigned evidence review, weighted scoring, suppressed aggregate drafts and independent approval. The default minimum of five and reviewer restrictions are staging decisions pending D1 and D3. No participant release or paid research was triggered.
+
+Applied only `20261226180000_benchmark_review.sql` to layercake-maps-test and deployed `process_benchmark_tasks`. Migration and rollback rehearsed locally. Local SQL fixtures, reviewer UI simulation, worker tests, UI checks and build passed. Anonymous access denied to six tables and three functions. Worker rejected an unauthorised request. Authenticated staging walkthrough outstanding.
+
+Rollback by restoring the [Phase 3 preview](https://directory-maps-l372ip0p8-layercake-apps.vercel.app/client/benchmarks) and previous worker. Preserve review records before using `_20261226180000_benchmark_review.rollback.sql` if database rollback is required.
+
+---
+
+## 2026-12-26 — [Staging] Budgeted benchmark research
+
+[Phase 3 preview](https://directory-maps-l372ip0p8-layercake-apps.vercel.app/client/benchmarks) · `feat/2026-12-24-benchmark-populations`. Managers can price and approve an edition. The scheduler processes frozen research steps with spending reservations. Operators can pause, resume, cancel and investigate uncertain charges. No customer runs or pricing were created by this deployment.
+
+- [x] Local fixture apply and rollback, repeated starts, competing reservations, duplicate receipts, frozen inputs, dependencies, lease loss, late results, cancellation, exhausted retries and empty queue. Scheduler extensions simulated locally. Staff and client React DOM tests exercised quotes and controls. 27 Deno tests and seven Node tests passed. UI checks, type check and build passed.
+- [x] Confirmed layercake-maps-test (`beqejxneehilplrtpntn`). Deployed only `process_benchmark_tasks` with single-use dispatch authentication. Installed CLI 2.75.0 does not execute arbitrary SQL. Used the documented fallback after the newer CLI's Keychain issue. Staging dry run listed only `20261226150000_benchmark_execution.sql`. Applied with embedded integrity, RLS, privilege and scheduler checks. Repeat dry run clean.
+- [x] All six tables and both execution and worker commands denied anonymous staging requests. Missing and invalid worker tickets returned 403. Vercel preview Ready, route and bundle HTTP 200 and staging reference verified.
+- [ ] Live signed-in staging exercise with an authorised provider account, verified prices and explicit test budget. Provider calls were mocked locally. No live spend or production change.
+
+**Rollback.** Pause runs, settle outstanding reservations, then rehearse and apply `_20261226150000_benchmark_execution.rollback.sql` on staging. It disables the schedule and execution RPCs while retaining history and frozen edition guards. Restore the [Phase 2 frontend](https://directory-maps-o5a1wixbd-layercake-apps.vercel.app/client/benchmarks). The new worker cannot claim work after rollback.
+
+---
+
+## 2026-12-26 — [Staging] Benchmark research library and edition validation
+
+[Phase 2 preview](https://directory-maps-o5a1wixbd-layercake-apps.vercel.app/client/benchmarks) · `feat/2026-12-24-benchmark-populations`. Authors can prepare skills and weighted methodologies with pinned versions. Managers can delegate library access and check the intended edition population before any spend. The existing Benchmarks switch applies.
+
+- [x] Local transactional rehearsal, fixture tests for permissions, revisions, invalid publications and changed populations, staff and customer React DOM workflows, seven Node tests, build and UI checks passed.
+- [x] Confirmed `layercake-maps-test` (`beqejxneehilplrtpntn`). CLI 2.75.0 lacks raw SQL execution and the newer CLI waited for Keychain, so used the documented fallback. The staging dry run listed only `20261226120000_benchmark_methods.sql`. Applied with embedded count, RLS and integrity checks. Repeat dry run reported current.
+- [x] Anonymous staging access to three new tables and two functions denied (42501). Vercel preview Ready. Client route and bundle returned 200. Bundle contains both benchmark phases and the test project reference.
+- [ ] Signed-in walkthrough on staging with an opted-in customer. Production unchanged.
+
+Rollback to the [Phase 1 frontend](https://directory-maps-r15uik8x7-layercake-apps.vercel.app/client/benchmarks) and apply `supabase/migrations/_20261226120000_benchmark_methods.rollback.sql` after staging checks to revoke Phase 2 execution while preserving data.
+
+---
+
+## 2026-12-24 — [Staging] Benchmark populations · database applied, preview ready 26 December
+
+Branch `feat/2026-12-24-benchmark-populations`. Customers can prepare a comparison group from selected directory entries and direct entries. Copies are independent and managers can review duplicates, exclusions, missing fields and overlapping segments before saving an edition draft. No research or publication runs in this phase.
+
+### Staging verification
+
+- [x] Confirmed test project `beqejxneehilplrtpntn`. The installed Supabase CLI 2.75.0 lacks SQL execution and its dump connection lacks create and table privileges. The newer CLI waited for Keychain access. Used the documented CLI fallback. A full BEGIN/ROLLBACK rehearsal ran in a disposable local PostgreSQL fixture only.
+- [x] `supabase db push --dry-run` listed only `20261224120000_benchmark_populations.sql`. Applied that migration on staging. Embedded checks passed for source row counts, three empty RLS tables and anonymous RPC denial. A second dry run reported the database up to date.
+- [x] Staging publishable-key requests to all three tables and the workspace RPC returned permission denied (42501). A separate privileged REST count check could not authenticate.
+- [x] Local build, UI checks, population and job tests, PostgreSQL fixture and React DOM workflow passed. The fixture covers stale and repeated copies, scoped access, editing and draft persistence.
+- [x] 26 December 2026 — [Vercel preview](https://directory-maps-r15uik8x7-layercake-apps.vercel.app/client/benchmarks) ready. Verified HTTP 200 for the client route and confirmed the deployed bundle contains benchmark commands and the staging Supabase reference. The initial package omitted legal Markdown and shared renderer imports. Rebuilt with those dependencies.
+- [ ] Verify authenticated admin and customer journeys on the preview with an opted-in test customer. Leave production unchanged.
+
+### Rollback
+
+Disable Benchmarks in Customer details for affected customers. For a full shutdown apply `supabase/migrations/_20261224120000_benchmark_populations.rollback.sql` after staging checks. This revokes RPC execution and turns off overrides while retaining drafts. Restore the frontend from pre-feature commit `896e0e9` if necessary. Reopening requires restoring authenticated RPC execution and explicitly re-enabling customers.
+
+---
+
 ## 2026-12-23 — [Staging + Production] Stale AI bulk runs no longer stay "running" forever
 
 **Branch:** `fix/2026-12-23-stuck-ai-bulk-runs`. Applied and deployed to staging (`beqejxneehilplrtpntn`) and, on the user's sign-off the same day, production (`gxixwdjfmegxcxfeflro`).

@@ -134,6 +134,8 @@ Every time you implement a meaningful change — feature, fix, migration, config
 
 An Edge Function or migration deploy is not part of a merge, so if the production deploy happens *after* the PR merges, the log needs a follow-up edit, and that used to mean a second docs-only branch and PR for one paragraph. Don't do that. Order the work so the PR carries its own deployment record:
 
+**Staging is pre-authorised.** Deploy ready frontend, Edge Function and database changes to staging without asking for separate approval. Follow the target verification, testing, migration and rollback procedures below. Respect any task-specific instruction to keep work local or read-only.
+
 1. Deploy to staging from the feature branch; write the `DEPLOYMENTS.md` entry (staging outcome, unchecked verification boxes) and commit it in the same branch.
 2. The user verifies staging and explicitly signs off on production (the production rules above are unchanged).
 3. **Before deploying to production from the branch, make sure the branch contains current `origin/main`** (merge or rebase). Deploying from a stale branch can silently roll back someone else's merged change to the same function. Check `git log origin/main..HEAD` and `git diff origin/main...HEAD` look like only your work.
@@ -206,7 +208,7 @@ Full procedure: **`docs/DATABASE_MIGRATIONS.md`**
 - Output the migration file and rollback file.
 - Include the dry-run block and integrity checklist as comments in the file.
 - Flag any forbidden operations explicitly and require user confirmation.
-- **Staging**, when the user has asked for it: confirm the CLI is linked to the staging project ref (never an ambiguous or unconfirmed link), run the dry run for real, and if it passes cleanly, apply to staging and run the integrity checklist. See `docs/DATABASE_MIGRATIONS.md` for the full procedure.
+- **Staging** (pre-authorised): confirm the CLI is linked to the staging project ref (never an ambiguous or unconfirmed link), run the dry run for real, and if it passes cleanly, apply to staging and run the integrity checklist. See `docs/DATABASE_MIGRATIONS.md` for the full procedure.
 - **Production always requires a separate, explicit human go-ahead** — never apply to production as a default next step after staging succeeds, even if asked to run staging.
 
 Migration files live in `supabase/migrations/` and are named `YYYYMMDDHHMMSS_short_description.sql`.
@@ -343,6 +345,23 @@ Use these event types and metadata fields as the baseline. When implementing, pr
   - `meta`: `client_id`, `map_id`, `rows_queued` / `rows_geocoded`, `error` (on fail)
 - **`data_directory_linked` / `data_directory_unlinked`** (DIR-E4-S2 — map reads pins live from a directory)
   - `meta`: `client_id`, `map_id`, `directory_id`, `source` (`admin_map` / `client_portal`)
+
+- **`data_benchmark_create_completed` / `data_benchmark_organisation_completed` / `data_benchmark_edition_completed`**
+  - Include actor, client, source, benchmark ID and saved record ID. Keep organisation details out of event metadata.
+- **`data_benchmark_copy_requested` / `data_benchmark_copy_completed` / `data_benchmark_copy_failed`**
+  - Include actor, client, source and benchmark ID. Record selection count on request, copied/skipped counts on completion or error code on failure.
+
+- **`data_benchmark_author_changed` / `data_benchmark_draft_saved` / `data_benchmark_version_published` / `data_benchmark_edition_validated`**
+  - Actor, customer and source plus target user and grant status, definition kind/ID/version, or edition, method, benchmark IDs and subject count. Exclude names, prompts and findings.
+
+- **`data_benchmark_execution_rate` / `_start` / `_increase` / `_pause` / `_resume` / `_cancel` / `_reconcile`**
+  - Record actor, client, source and edition, plus run ID and amount in pence when applicable. Keep provider receipts, credentials, research and dispatch tickets out of event metadata.
+
+- **`data_benchmark_review_assign` / `_decide` / `_draft` / `_approve`**
+  - Record the client, source and run ID. Keep access purpose, targets and actors in the restricted review audit trail. Exclude evidence, rationale and scores from analytics.
+
+- **`data_benchmark_delivery_compose` / `_approve` / `_grant` / `_revoke` / `_archive` / `_later`**
+  - Record workspace, source and run ID. Keep representative details, recommendations and participant access in the protected database only.
 
 #### Team and users
 

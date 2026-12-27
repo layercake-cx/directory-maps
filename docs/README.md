@@ -6,6 +6,13 @@ Directory Maps is a multi-tenant SaaS for building **Google Maps–based locatio
 
 ---
 
+## Discover benchmark design decisions
+
+[Discover Benchmarks — Functional Specification and Technical Architecture v1.0](./DISCOVER_BENCHMARKS.md) is the implementation planning baseline. It covers customer workspaces, local organisation copies, editions, research budgets, evidence, review and private reports. Authentication changes and paid participation are deferred.
+
+- [Benchmark technical design](DISCOVER_BENCHMARKS_DESIGN.md)
+- [Benchmark delivery backlog](DISCOVER_BENCHMARKS_BACKLOG.md)
+
 ## Documentation index
 
 | Document | Audience | Contents |

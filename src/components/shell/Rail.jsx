@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { supabase } from "../../lib/supabase.js";
+import { canManageOrg } from "../../lib/clientAuth.js";
 import { Link, useLocation } from "react-router-dom";
 import { NAV_CONFIG } from "../../config/navConfig.js";
 import { useFeatureFlags } from "../../hooks/useFeatureFlags.js";
@@ -15,12 +17,13 @@ const CLIENT_HOME_EXCLUDED_PREFIXES = [
   "/client/domains",
   "/client/integrations",
   "/client/directories",
+  "/client/benchmarks",
   "/client/categorisations",
 ];
 
 // Same idea for staff-in-customer-workspace routes (Phase 3): Home's href
 // (/admin/clients/:clientId) is a prefix of every other rail item's staffRoute.
-const STAFF_HOME_EXCLUDED_SUFFIXES = ["/details", "/entitlements", "/categorisations", "/users", "/messaging", "/domains", "/integrations", "/directories", "/maps"];
+const STAFF_HOME_EXCLUDED_SUFFIXES = ["/benchmarks", "/details", "/entitlements", "/categorisations", "/users", "/messaging", "/domains", "/integrations", "/directories", "/maps"];
 
 function isRailItemActive(route, pathname, isCollapsedHome) {
   if (isCollapsedHome) {
@@ -44,7 +47,24 @@ export default function Rail({ context, isStaff, contact, clientId }) {
   const pathname = location.pathname || "/";
   const { flags, loading: flagsLoading } = useFeatureFlags();
 
+  const [authorContact, setAuthorContact] = useState(null);
+  const checkAuthor = !isStaff && flags?.benchmarks && contact?.client_id && !canManageOrg(contact);
+  useEffect(() => {
+    let current = true;
+    setAuthorContact(null);
+    if (checkAuthor) {
+      Promise.all([
+        supabase.rpc("benchmark_methods", { p_client: contact.client_id, p_action: "access" }),
+        supabase.rpc("benchmark_review", { p_client: contact.client_id, p_action: "inbox" }),
+      ]).then(([author, reviews]) => {
+        if (current && (author.data === true || reviews.data?.length)) setAuthorContact(contact.id);
+      });
+    }
+    return () => { current = false; };
+  }, [checkAuthor, contact?.id, contact?.client_id]);
+
   const items = (NAV_CONFIG[context]?.rail ?? []).filter((item) => {
+    if (item.id === "benchmarks" && !isStaff && !canManageOrg(contact) && (!contact?.id || authorContact !== contact.id)) return false;
     if (item.staffOnly && !isStaff) return false;
     if (item.flag) {
       if (flagsLoading) return false;
@@ -66,6 +86,7 @@ export default function Rail({ context, isStaff, contact, clientId }) {
       <Link
         key={item.id}
         to={href}
+        data-reset-view={item.id === "benchmarks" || undefined}
         aria-label={item.label}
         title={item.label}
         aria-current={active ? "page" : undefined}

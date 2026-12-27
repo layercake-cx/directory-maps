@@ -62,6 +62,9 @@ import ClientMapData from "./pages/client/ClientMapData.jsx";
 import ClientMapListings from "./pages/client/ClientMapListings.jsx";
 import MapStats from "./pages/client/MapStats.jsx";
 import ListingStats from "./pages/client/ListingStats.jsx";
+import { ParticipantReports } from "./components/benchmarks/Delivery.jsx";
+import { ClientBenchmarks } from "./components/benchmarks/Benchmarks.jsx";
+import { BENCHMARKS_FLAG } from "./lib/featureFlags.js";
 import ClientDirectories from "./pages/client/ClientDirectories.jsx";
 import ClientDirectoryNew from "./pages/client/ClientDirectoryNew.jsx";
 import ClientDirectoryEntryEdit from "./pages/client/ClientDirectoryEntryEdit.jsx";
@@ -94,6 +97,7 @@ export default function App() {
       {/* Public */}
       <Route path="/" element={<PublicMap />} />
       <Route path="/pricing" element={<Pricing />} />
+      <Route path="/benchmark-reports" element={<ParticipantReports />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -128,6 +132,7 @@ export default function App() {
         <Route path="maps/:mapId/listings" element={<ClientMapListings />} />
         <Route path="maps/:mapId/stats" element={<MapStats />} />
         <Route path="maps/:mapId/stats/listings/:listingId" element={<ListingStats />} />
+        <Route path="benchmarks" element={<FeatureGate flag={BENCHMARKS_FLAG}><ClientBenchmarks /></FeatureGate>} />
         <Route path="directories" element={<FeatureGate flag={DIRECTORIES_FLAG}><ClientDirectories /></FeatureGate>} />
         <Route path="directories/new" element={<FeatureGate flag={DIRECTORIES_FLAG}><ClientDirectoryNew /></FeatureGate>} />
         <Route

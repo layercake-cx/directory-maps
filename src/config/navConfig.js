@@ -1,4 +1,4 @@
-import { DIRECTORIES_FLAG, CUSTOM_DOMAIN_FLAG, INTEGRATIONS_FLAG } from "../lib/featureFlags.js";
+import { BENCHMARKS_FLAG, DIRECTORIES_FLAG, CUSTOM_DOMAIN_FLAG, INTEGRATIONS_FLAG } from "../lib/featureFlags.js";
 import { canManageOrg } from "../lib/clientAuth.js";
 
 /**
@@ -26,6 +26,14 @@ export const CLIENT_RAIL = [
     route: "/client/directories",
     flag: DIRECTORIES_FLAG,
     staffRoute: (clientId) => `/admin/clients/${clientId}/directories`,
+  },
+  {
+    id: "benchmarks",
+    label: "Benchmarks",
+    icon: "file",
+    route: "/client/benchmarks",
+    flag: BENCHMARKS_FLAG,
+    staffRoute: (clientId) => `/admin/clients/${clientId}/benchmarks`,
   },
   {
     id: "categorisations",

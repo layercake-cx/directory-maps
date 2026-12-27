@@ -34,6 +34,12 @@ export const ADMIN_EVENT_SUBTYPES_BY_CATEGORY = {
   ],
   map_publish: ["requested", "published", "failed", "rolled_back"],
   data: [
+    ...["rate", "start", "increase", "pause", "resume", "cancel", "reconcile"].map(action => "benchmark_execution_" + action),
+    ...["compose", "approve", "grant", "revoke", "archive", "later"].map(action => "benchmark_delivery_" + action),
+    "benchmark_review_assign", "benchmark_review_decide", "benchmark_review_draft", "benchmark_review_approve",
+    "benchmark_author_changed", "benchmark_draft_saved", "benchmark_version_published", "benchmark_edition_validated",
+    "benchmark_create_completed", "benchmark_organisation_completed", "benchmark_edition_completed",
+    "benchmark_copy_requested", "benchmark_copy_completed", "benchmark_copy_failed",
     "csv_uploaded",
     "import_completed",
     "import_failed",

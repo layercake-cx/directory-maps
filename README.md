@@ -2,6 +2,10 @@
 
 Multi-tenant SaaS for building embeddable **Google Maps location directories** — client portal, published embeds, CSV/Sheets data, and analytics.
 
+## Customer workspaces
+
+Each customer manages its own maps, directories and data. Shared reference datasets are loaded at system level. The [Discover Benchmarks v1.0 specification](./docs/DISCOVER_BENCHMARKS.md) describes how a customer can copy selected directory entries into a benchmark and manage them independently.
+
 ## Documentation
 
 Start here: **[docs/README.md](./docs/README.md)**
