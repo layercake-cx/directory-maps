@@ -1,0 +1,46 @@
+-- Run with psql -X -f benchmark_fixture.psql only against an empty disposable database.
+\set ON_ERROR_STOP on
+set bench.test_fixture='isolated';
+begin;
+create role anon; create role authenticated; create schema auth;
+create function auth.uid() returns uuid language sql as $$ select '11111111-1111-1111-1111-111111111111'::uuid $$;
+create function public.is_admin() returns boolean language sql as $$ select false $$;
+create table clients(id text primary key,is_active boolean);
+create table contacts(client_id text,user_id uuid,role text,is_primary boolean);
+create table feature_flags(key text,description text,default_enabled boolean,internal_enabled boolean);
+create table feature_flag_overrides(flag_key text,client_id text,enabled boolean);
+create table directories(id text,client_id text,name text,is_active boolean);
+create table directory_entries(id text,directory_id text,name text,website_url text,city text,country text,is_active boolean);
+create table categorisations(id text,client_id text,label text,is_active boolean);
+create table category_terms(id text,categorisation_id text,label text);
+create table entry_category_terms(entry_id text,term_id text);
+\ir ../migrations/20261224120000_benchmark_populations.sql
+commit;
+\ir benchmark_populations.sql
+begin;
+alter table contacts add column name text;
+\ir ../migrations/20261226120000_benchmark_methods.sql
+commit;
+\ir benchmark_methods.sql
+\ir benchmark_execution_fixture.sql
+begin;
+\ir ../migrations/20261226150000_benchmark_execution.sql
+commit;
+\ir benchmark_execution.sql
+begin;
+\ir ../migrations/_20261226150000_benchmark_execution.rollback.sql
+rollback;
+begin;
+\ir ../migrations/20261226180000_benchmark_review.sql
+commit;
+\ir benchmark_review.sql
+begin;
+\ir ../migrations/_20261226180000_benchmark_review.rollback.sql
+rollback;
+begin;
+\ir ../migrations/20261226200000_benchmark_delivery.sql
+commit;
+\ir benchmark_delivery.sql
+begin;
+\ir ../migrations/_20261226200000_benchmark_delivery.rollback.sql
+rollback;
