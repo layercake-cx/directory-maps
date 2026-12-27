@@ -1,0 +1,48 @@
+name: PR compliance
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-compliance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compliance:
+    name: Repository compliance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check PR evidence against the base branch policy
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          # Bootstrap once when the target branch has no checker yet.
+          if git cat-file -e "$BASE:scripts/pr-compliance.mjs"; then
+            git show "$BASE:scripts/pr-compliance.mjs" > "$RUNNER_TEMP/policy.mjs"
+            node "$RUNNER_TEMP/policy.mjs" "$BASE" "$HEAD_SHA"
+          else
+            node scripts/pr-compliance.mjs "$BASE" "$HEAD_SHA"
+          fi
+      - name: Run policy and application unit tests
+        run: node --test scripts/pr-compliance.test.mjs 'src/**/*.test.js'
+      - name: Check shared UI conventions
+        run: npm run check:ui
+      - name: Build with the locked dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build

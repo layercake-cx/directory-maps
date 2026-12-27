@@ -844,6 +844,7 @@ Shared utilities: `supabase/functions/_shared/`.
 | Feature | Description |
 |---------|-------------|
 | Client error logging | `errorLogger.js` → `error_logs` (global handlers, recursion guard) |
+| [PR compliance](PR_COMPLIANCE.md) | GitHub Actions checks the change checklist, documentation, migration rollbacks, tests, UI and build. Branch protection remains pending. |
 | Frontend deployment | Vercel automatically builds PR previews and deploys merged changes from `main` to production. |
 | Geocode test script | `scripts/test-geocode.mjs` |
 | Environments | [ENVIRONMENTS_SETUP.md](./ENVIRONMENTS_SETUP.md) |

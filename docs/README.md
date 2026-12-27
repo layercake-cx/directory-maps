@@ -17,6 +17,7 @@ Directory Maps is a multi-tenant SaaS for building **Google Maps–based locatio
 
 | Document | Audience | Contents |
 |----------|----------|----------|
+| [**PR_COMPLIANCE.md**](./PR_COMPLIANCE.md) | Contributors and agents | PR evidence, automated checks and branch protection status |
 | [**FEATURES.md**](./FEATURES.md) | Product, engineering, beta planning | Full feature inventory across app, API, and integrations |
 | [**FRONTEND_ARCHITECTURE.md**](./FRONTEND_ARCHITECTURE.md) | Engineering | App shell, routing, state management, styling, `src/` layout reference |
 | [**DIRECTORIES.md**](./DIRECTORIES.md) | Product, engineering | Draft spec: Directories feature — epics, user stories, data model, existing-patterns audit |
@@ -35,7 +36,7 @@ Directory Maps is a multi-tenant SaaS for building **Google Maps–based locatio
 
 **Scripts:** [`scripts/test-geocode.md`](../scripts/test-geocode.md) — geocode edge function testing.
 
-**Agents:** [`AGENTS.md`](../AGENTS.md) · [`CLAUDE.md`](../CLAUDE.md) · [`.cursor/rules/user-guide-documentation.mdc`](../.cursor/rules/user-guide-documentation.mdc) — keep `USER_GUIDE.md` updated when changing features.
+**Agents:** [`AGENTS.md`](../AGENTS.md) · [`CLAUDE.md`](../CLAUDE.md) · [`GROK.md`](../GROK.md) · [`.cursor/rules/user-guide-documentation.mdc`](../.cursor/rules/user-guide-documentation.mdc) — keep `USER_GUIDE.md` updated when changing features.
 
 ---
 
