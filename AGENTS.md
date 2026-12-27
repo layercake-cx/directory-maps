@@ -1,6 +1,6 @@
 # Agent instructions — Directory Maps
 
-Instructions for AI agents (Cursor, Claude Code, etc.) working in this repository.
+This file is the authoritative repository policy for Codex, Claude Code, Grok, Cursor and other agents. Read it in full when opening or resuming a session, before migrations, Edge Function deployments, commits, pushes and PRs, and when closing a task. Agent-specific files point here. Keep policy changes here and update the compliance checker and tests if the automated rules change.
 
 ## Git workflow (follow this every session, no exceptions)
 
@@ -41,16 +41,16 @@ Use the prefix that matches the work:
 
 If the session covers several unrelated things, pick the dominant one for the branch name.
 
-### 2 — Develop: commit little and often
+### 2 — Develop: commit little and often when authorised
 
 - Commit after each logical unit of work (one feature, one fix, one migration file).
 - Write commit messages that explain *why*, not just *what*.
-- Never let a session end with uncommitted changes sitting in the working tree.
+- A request to follow the branch and PR workflow authorises commits and a branch push. Otherwise commit only when asked. Finish authorised work with all task changes committed. Report any remaining work and leave unrelated changes alone.
 - Follow the commit style in the existing log (`git log --oneline -10`).
 
 ### 3 — Test: before opening the PR
 
-Before declaring work done, verify the affected feature works in the running app:
+Run tests for every functional change and record the results. Add regression tests for fixes when practical. For documentation-only work validate the changed links and claims. For application changes, verify the affected feature in the running app as well:
 - Check whether a dev server is already listening on port 5173 (`lsof -i :5173`) before starting one — multiple agent sessions share this machine, and a second `npm run dev` will fail on the port, not spin up a second instance. If one is already running, assume it belongs to another session: don't kill it, and note in your summary that you skipped starting your own rather than treating the conflict as an error.
 - Start the dev server (`npm run dev`) and smoke-test the changed pages/flows.
 - Check the browser console — no new errors or warnings.
@@ -62,13 +62,14 @@ When the work is done and tested:
 
 ```bash
 git push -u origin HEAD
-gh pr create --title "…" --body "…"
+gh pr create --title "…" --body-file /tmp/pr-body.md
 ```
 
 - **Never push directly to `main`** — always go through a PR.
-- The PR body should say what changed, why, and how to verify it.
-- Add a `docs/DEPLOYMENTS.md` entry (see below) in the same branch before opening the PR.
-- **One piece of work = one branch = one PR, including its deployment records.** Start each separate fix on a fresh branch from current `main` and open its own PR. Staging and production outcomes go in that same PR's `DEPLOYMENTS.md` entry, not in a separate docs-only branch afterwards. See "Deploy before you merge" under *Deployment log*.
+- Complete [.github/pull_request_template.md](.github/pull_request_template.md) before opening the PR. Save it outside the repo, for example as `/tmp/pr-body.md`. Explain what changed, why and how to verify it. Provide evidence or a specific N/A reason for every row. Run the [local compliance checks](docs/PR_COMPLIANCE.md#run-locally).
+- Watch the checks on the latest PR revision and investigate failures and warnings. Never merge with a failed or pending check. GitHub branch protection is a separate administrator setting. Follow these rules even when GitHub does not enforce them.
+- For changes covered by the deployment log rules below, add the `docs/DEPLOYMENTS.md` entry in the same branch before opening the PR.
+- **One piece of work = one branch = one PR, including its deployment records.** Start each separate fix on a fresh branch from current `main` and open its own PR. Record observed staging and Supabase production outcomes there. Report automatic frontend production verification after merge.
 - Leave the PR open for the user to review and merge. Do not merge it yourself unless the user explicitly asks.
 
 ### If you resumed a session from a summary and skipped the opening checks
@@ -89,6 +90,10 @@ git stash pop
 
 ## Documentation
 
+### Architecture and operational records
+
+Update the relevant architecture or design document in the same PR when changing technical structure, routes, shared components, infrastructure or data contracts. Check `docs/FRONTEND_ARCHITECTURE.md`, `docs/INTEGRATION_ARCHITECTURE.md` and specialist design documents. Update the documentation index when adding a guide. For permissions and data access changes, record role checks, RLS effects and tenant isolation tests. Review admin and visitor instrumentation using the catalogues below.
+
 ### Third-party integrations and privacy
 
 Whenever you **add, change, or remove a third-party integration** (any external API, service, or SDK — including new environment variables or changed data flows), update **`docs/DATA_AND_PRIVACY.md`** in the same task. This document is the canonical record used to keep the privacy policy and client DPAs accurate.
@@ -107,7 +112,7 @@ When you **build, change, or remove** a user-facing feature:
 3. Link specialist docs (`docs/GOOGLE_SHEETS_SYNC.md`, etc.) from USER_GUIDE when appropriate.
 4. Add or update an entry in **`docs/DEPLOYMENTS.md`** (see below).
 
-See `.cursor/rules/user-guide-documentation.mdc` for full rules (Cursor applies this automatically).
+Use real labels, current browser routes and client-facing steps. Keep implementation details in the inventory and architecture documents.
 
 **Doc index:** `docs/README.md` · **Integrations & secrets:** `docs/INTEGRATION_ARCHITECTURE.md` · **Repo overview:** `README.md`
 
@@ -214,7 +219,7 @@ Migration files live in `supabase/migrations/` and are named `YYYYMMDDHHMMSS_sho
 ## Conventions
 
 - Minimize scope; match existing patterns in `src/`.
-- Do not commit unless the user asks.
+- Follow the commit authorisation rules in §2 of the Git workflow.
 - Auth is **email + password** for signup/login; team invites use invitation links to signup/login, not magic-link OTP.
 - **UI:** build in-app (`/client`, `/admin`) screens with the kit in `src/components/ui/` and the layouts, not hand-rolled styles; check `/admin/ui-kit` first, and run `scripts/check-ui.sh` before opening a PR. See `docs/FRONTEND_ARCHITECTURE.md` §5.
 
@@ -652,3 +657,14 @@ Every new visitor action on a published directory site must record a row in `map
 - Configuration of that feature in the admin or client portal still needs an admin event from the catalogue above. A visitor action and the admin action that configures it are two different events.
 
 Directory Contact is the reference: `listing_enquiry_open` when **Contact** is clicked, `listing_enquiry_sent` when the email send succeeds, and `email_directory_settings_updated` when its settings are saved.
+
+## Mandatory completion report
+
+End each task with a concise account of the following. Combine items when useful. Mark anything unverified, pending or inapplicable accurately.
+
+- Implementation and user-visible impact.
+- Documentation updated, including architecture, privacy and deployment notes where applicable.
+- Tests and checks run, results and any verification gaps.
+- Deployment status by environment, including automatic frontend verification.
+- Outstanding risks, decisions and follow-up work.
+- Branch and PR link, check and merge status, and anything left uncommitted.

@@ -8,6 +8,17 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-27 — [Repository] Pull request compliance
+
+The [PR checklist and automated checks](PR_COMPLIANCE.md) help catch missing documentation, test evidence and rollback scripts before merge. Codex, Claude Code, Grok and Cursor share AGENTS.md. Main branch protection is deferred by request. The workflow uses read-only repository access and has no deployment step.
+
+- [x] Local tests cover incomplete PRs, documentation mismatches, missing tests and invalid rollback files.
+- [ ] Confirm the GitHub check and automatic Vercel production build after merge.
+
+Rollback through a separate PR reverting the housekeeping merge to the policy at `b8e5566`. Keep the current checklist in the revert PR body. No database or Edge Function change.
+
+---
+
 ## 2026-12-27 — [Staging + Production] Benchmarks navigation
 
 Verified [staging](https://directory-maps-19rzgq1xm-layercake-apps.vercel.app/client/benchmarks) and promoted approved deployment `dpl_E2btrS4TAnvNGDhR88q7W3aGAC5o`. Both live routes served the verified production bundle. Selecting Benchmarks again returns to the list on the same URL. Only links that reset the view opt into the unsaved changes warning on same-page clicks. Local React simulations covered the admin customer sidebar, staff rail and customer manager rail, including staying, leaving and reopening the saved edition. Frontend only. Roll back to production deployment `dpl_ATFeGUJLSzpuujjkpfrFF4yF7ATu` or staging deployment `dpl_6schm3o6ZewWJjSmff3cUWeoZgpQ`.
