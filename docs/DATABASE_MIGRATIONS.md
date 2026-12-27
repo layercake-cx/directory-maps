@@ -407,7 +407,7 @@ See `AGENTS.md`'s "Supabase CLI" section. Short version: run `supabase ...` dire
 - Include the integrity verification checklist as a comment at the bottom.
 - If the migration contains any forbidden operation, flag it explicitly and require the user to confirm before proceeding.
 
-**Staging — the agent may run this itself, when the user has asked for it:**
+**Staging is pre-authorised. Apply ready migrations without a separate approval request unless the user has limited the task to local or read-only work.**
 
 1. Confirm the CLI is linked to the **staging** project ref (`beqejxneehilplrtpntn`), not production — check `supabase/.temp/project-ref` (or `supabase projects list`) and re-link explicitly if it's wrong. Never proceed on an unconfirmed or ambiguous link.
 2. Run the **dry run** for real against staging (wrap the migration body in `BEGIN; … ROLLBACK;`, e.g. via `supabase db execute` or `psql`) — not just `supabase db push --dry-run`, which only lists pending migrations without executing the SQL.

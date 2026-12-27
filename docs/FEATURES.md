@@ -6,6 +6,26 @@ This document describes **all major features** in the application: what they do,
 
 ---
 
+## Benchmark populations — Phase 1 preview
+
+Customer opt-in via `benchmarks` in Customer details. Staff and customer managers can create benchmarks, copy active directory entries, maintain local organisations, and save draft editions with segment previews. [Usage](USER_GUIDE.md#benchmark-populations-preview) · [Planning baseline](DISCOVER_BENCHMARKS.md). Both workspaces use `src/components/benchmarks/Benchmarks.jsx` and the authenticated `benchmark_workspace` RPC. Research, frozen editions and reports are later phases.
+
+## Benchmark research library — Phase 2 preview
+
+The existing Benchmarks switch includes personal skill and methodology drafts, immutable published versions and workspace author assignments. The `benchmark_methods` RPC checks scope and validates publication and edition inputs. The last validated selection is stored per edition. Only managers and staff can validate populations. [User guide](USER_GUIDE.md#research-library-and-edition-validation-preview) · [Backlog B06–B08](DISCOVER_BENCHMARKS_BACKLOG.md). Execution and freezing start in Phase 3.
+
+## Private benchmark reports — Phase 5 staging preview
+
+The Benchmarks switch covers independently approved individual reports, verified representative grants, revocation, expiry and archive. A signed-in user can open or download each granted version from `/benchmark-reports`. Direct entrants use separately capped research with the original method and approved comparison. [Guide](USER_GUIDE.md#private-reports-and-later-entrants-staging) · [Recovery](DISCOVER_BENCHMARKS_OPERATIONS.md)
+
+## Benchmark review — Phase 4 staging preview
+
+Assigned reviewers trace findings to dated sources, classify contradictory evidence and explain scoring decisions. Managers can draft aggregate reports with coverage and suppression. Independent approval binds a version to its inputs, output and internal audience. [Review guide](USER_GUIDE.md#review-and-approve-benchmark-results-staging)
+
+## Benchmark execution — Phase 3 staging preview
+
+Customer routes, verified GBP ceilings, edition snapshots, persistent dependent jobs, reservation accounting, recovery and controls. Shared across staff and customer management through `Execution.jsx`. See [operator guide](USER_GUIDE.md#research-execution-staging-preview). Research now runs after explicit paid approval. Review and release remain separate.
+
 ## 1. Architecture overview
 
 ```mermaid

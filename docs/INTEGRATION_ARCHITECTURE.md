@@ -6,6 +6,14 @@ This document describes how **Directory Maps** connects to external systems, wha
 
 ---
 
+## Benchmark execution
+
+The customer chooses a pinned model in the existing AI catalogue. The gateway verifies the integration belongs to the frozen customer before reading its Vault credential. Hosted search uses Anthropic with one search per request. No new provider key is introduced. A staff rate card supplies GBP ceilings. The attempt ledger is authoritative for run charges, including search. Generic AI usage events estimate token cost only.
+
+Every minute pg_cron sweeps expired leases and posts up to four eligible dispatches through pg_net. Each request has a single-use 70-second ticket, consumed atomically in the service-only claim transaction. The worker checks the reservation again before model dispatch. A 90-second lease expiring after dispatch retains the reservation until receipt review. The browser cannot supply a job to the worker.
+
+The cap bounds authorised spend against the recorded ceilings. Confirm maximum context, search and FX assumptions with each provider. An unexpected charge above the reservation stops further dispatch for reconciliation. Provider invoices remain authoritative. Production requires a decision on approval authority and a verified price policy.
+
 ## 1. System context
 
 ```mermaid

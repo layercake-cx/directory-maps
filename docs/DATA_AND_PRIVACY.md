@@ -7,6 +7,17 @@ This document describes every external system that Layercake Maps sends data to,
 **Audience:** Privacy officer, legal counsel, client DPO enquiries.  
 **Technical detail:** [INTEGRATION_ARCHITECTURE.md](./INTEGRATION_ARCHITECTURE.md)
 
+## Benchmark research, review and delivery (Phases 3–5 staging)
+
+Managers check a confirmed Supabase Auth email and account ID, record a short verification reference and grant a single version until expiry. Avoid identity documents or sensitive details in that reference. Restricted tables retain the account ID, issuer, grant dates, individual report, decisions and access events. The email is matched at grant time. The authenticated portal returns the approved summary and recommendations only. Downloads are generated locally as text from a fresh, private no-store response. Revocation and archiving prevent further retrieval. They cannot recall local files. Evidence expiry and deletion periods await D2. Use synthetic data in staging.
+
+The worker can retain public text excerpts of up to 600 characters, source titles, URLs, timestamps and text hashes where available. Provider citations may lack excerpts. Review adds no external recipient. Assigned customer users inspect individual results for a recorded purpose. Supabase stores assignments, access events, source classifications, decision history, private calculation inputs, aggregate versions and approvals. Keep excerpts, scores and reviewer explanations out of operational analytics and static publishing. Individual data is restricted to service delivery and cannot be reused commercially.
+
+Following explicit run approval, selected customer-connected OpenAI, Google Gemini or Anthropic models receive the question, skill instructions, evidence criteria, output schema, mapped organisation fields and selected preceding outputs. Public pages can contain personal information. When enabled, a bounded text extract goes to the selected provider. Hosted search uses Anthropic and can transmit queries to its search service. Public HTTPS websites see the worker's network address, user agent and requested path. Requests omit cookies and credentials and reject redirects.
+
+Edition snapshots, results, source links, capture times, provider usage, charge references and actor IDs remain in restricted Supabase records. Operational event metadata excludes research text, credentials and receipts. Verify customer processing terms, search subprocessors, retention and approval roles before live use. Use synthetic data for staging exercises.
+
+
 ---
 
 ## People whose data this document covers
