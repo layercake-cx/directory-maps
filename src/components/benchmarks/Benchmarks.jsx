@@ -8,7 +8,7 @@ import { recordAdminEvent } from "../../lib/adminEvents.js";
 import {
   Button,
   Callout,
-  Checkbox,
+  Tabs,
   DataTable,
   Dialog,
   Field,
@@ -68,7 +68,77 @@ export function ClientBenchmarks() {
   );
 }
 
-const blank = () => ({ name: "", segments: [], excluded: [] });
+const blank = () => ({ name: "", segments: [], included: [] });
+const defaults = {
+  search_location: "GB",
+  research_language: "en-GB",
+  reporting_language: "en-GB",
+  display_currency: "GBP",
+};
+const sections = ["Overview", "Organisations", "Editions", "Settings"].map(
+  (label) => ({ label, key: label }),
+);
+const actions = {
+  create: "Benchmark created.",
+  settings: "Settings saved.",
+  archive: "Benchmark archived.",
+  restore: "Benchmark restored.",
+  duplicate: "Benchmark copied.",
+  duplicate_edition: "Edition copied. Validate the draft before research.",
+  edition: "Edition draft saved.",
+  organisation: "Organisation saved.",
+};
+function Preferences({ form, change }) {
+  const setting = (key, label, choices) => (
+    <Field label={label}>
+      <Select
+        value={form[key]}
+        onChange={(e) => change({ ...form, [key]: e.target.value })}
+      >
+        {Object.entries(choices).map(([code, text]) => (
+          <option key={code} value={code}>
+            {text}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+  const languages = {
+    "en-GB": "English (UK)",
+    "en-US": "English (US)",
+    "cy-GB": "Welsh",
+    "fr-FR": "French",
+    "de-DE": "German",
+    "es-ES": "Spanish",
+    "en-AU": "English (Australia)",
+    "en-CA": "English (Canada)",
+    "en-IE": "English (Ireland)",
+  };
+  return (
+    <FieldGrid>
+      {setting("search_location", "Search location", {
+        GB: "United Kingdom",
+        IE: "Ireland",
+        US: "United States",
+        CA: "Canada",
+        AU: "Australia",
+        NZ: "New Zealand",
+        FR: "France",
+        DE: "Germany",
+        ES: "Spain",
+      })}
+      {setting("research_language", "Research language", languages)}
+      {setting("reporting_language", "Reporting language", languages)}
+      {setting(
+        "display_currency",
+        "Display currency",
+        Object.fromEntries(
+          ["GBP", "EUR", "USD", "CAD", "AUD", "NZD"].map((c) => [c, c]),
+        ),
+      )}
+    </FieldGrid>
+  );
+}
 const fields = { country: "Country", city: "City", labels: "Classification" };
 const columns = [
   {
@@ -223,7 +293,11 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
   const [data, setData] = useState(null);
   const [lockedId, setLockedId] = useState(null);
   const [draft, setDraft] = useState(blank);
-  const locked = !!draft.id && draft.id === lockedId;
+  const [tab, setTab] = useState("Overview");
+  const benchmark = data?.benchmark;
+  const archived = !!benchmark?.archived_at;
+  const frozen = !!draft.frozen || (!!draft.id && draft.id === lockedId);
+  const locked = archived || frozen;
   const [dirty, setDirty] = useState(false);
   const [modal, setModal] = useState("");
   const [form, setForm] = useState({});
@@ -277,7 +351,7 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
   const show = (name, row = {}) => {
     setError("");
     setNotice("");
-    setForm(row);
+    setForm(name === "create" ? { ...defaults } : row);
     setModal(name);
   };
   const report = (event, meta) =>
@@ -303,8 +377,12 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
     setBusy(true);
     setError("");
     setNotice("");
-    if (action === "copy")
-      report("copy_requested", { count: params.rows.length });
+    const copying = ["copy", "duplicate", "duplicate_edition"].includes(action);
+    if (copying)
+      report(action + "_requested", {
+        count: params.rows?.length,
+        scope: params.scope,
+      });
     try {
       if (action === "list") {
         setList(await call("list"));
@@ -315,41 +393,48 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
         return;
       }
       const result = action === "open" ? params : await call(action, params);
-      const id = ["create", "open"].includes(action) ? result.id : bid;
+      const id = ["create", "open", "duplicate"].includes(action)
+        ? result.id
+        : bid;
       if (action !== "open")
         report(action + "_completed", {
           benchmark_id: id,
           record_id: result.id,
+          edition_id: result.edition_id,
+          scope: params.scope,
           copied: result.copied,
           skipped: result.skipped,
         });
       setModal("");
       const fresh = await call("open", { benchmark_id: id });
       setData(fresh);
-      if (["open", "create", "edition"].includes(action)) {
-        setDraft(
-          fresh.editions.find((d) => d.id === result.id) ||
-            fresh.editions[0] ||
-            blank(),
-        );
-        setDirty(false);
+      const entering = ["open", "create", "duplicate"].includes(action);
+      if (entering) {
+        setTab("Overview");
+        setLockedId(null);
       }
+      const wanted =
+        action === "edition"
+          ? result.id
+          : action === "duplicate_edition"
+            ? result.edition_id
+            : entering
+              ? fresh.editions[0]?.id
+              : draft.id;
+      setDraft(fresh.editions.find((d) => d.id === wanted) || blank());
+      setDirty(false);
       if (action !== "open")
         setNotice(
           action === "copy"
             ? `Copied ${result.copied}. Skipped ${result.skipped}.`
-            : action === "edition"
-              ? "Edition draft saved."
-              : action === "create"
-                ? "Benchmark created."
-                : "Organisation saved.",
+            : actions[action],
         );
     } catch (e) {
       setError(
         e.code === "23505" ? "This edition name is already in use." : e.message,
       );
-      if (action === "copy")
-        report("copy_failed", { error: e.code || "request_failed" });
+      if (copying)
+        report(action + "_failed", { error: e.code || "request_failed" });
     } finally {
       setBusy(false);
     }
@@ -365,6 +450,48 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
   );
   const rows = data?.organisations || [];
   const stats = analyse(rows, draft);
+  const navigate = async (next) => {
+    if (busy || next === tab) return;
+    if (dirty && !(await discard())) return;
+    if (next === "Overview") {
+      await save("open", { id: bid });
+      return;
+    }
+    if (dirty) {
+      setDraft(data.editions.find((d) => d.id === draft.id) || blank());
+      setDirty(false);
+    }
+    setTab(next);
+    setNotice("");
+    setError("");
+  };
+  const lifecycle = async () => {
+    const action = archived ? "restore" : "archive";
+    if (
+      await confirmDiscard({
+        title: archived ? "Restore benchmark?" : "Archive benchmark?",
+        body: archived
+          ? "Managers will be able to edit this benchmark again."
+          : "Research and reports remain accessible. Existing participant access continues until expiry or revocation.",
+        confirmLabel: archived ? "Restore" : "Archive",
+      })
+    )
+      save(action, { revision: benchmark.revision });
+  };
+  const editionCopy = () =>
+    show("duplicate_edition", {
+      name: ("Copy of " + draft.name).slice(0, 180),
+      edition_id: draft.id,
+    });
+  const duplicate = () =>
+    show("duplicate", {
+      name: ("Copy of " + benchmark.name).slice(0, 180),
+      revision: benchmark.revision,
+      scope: "settings",
+      edition_id: data.editions[0]?.id,
+    });
+  const copying = modal === "duplicate" || modal === "duplicate_edition";
+  const settings = modal === "create" || modal === "settings";
   const updateRule = (i, patch) =>
     edit({
       segments: draft.segments.map((rule, j) =>
@@ -376,9 +503,9 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
     <PageLayout
       head={{
         title: data?.benchmark.name || "Benchmarks",
-        subtitle:
-          data?.benchmark.purpose ||
-          "Build a comparison group from directory entries and individual organisations.",
+        subtitle: data
+          ? benchmark.purpose || "Manage organisations and editions."
+          : "Build a comparison group from directory entries and individual organisations.",
         eyebrow: data ? "Benchmarks" : undefined,
         actions: data ? (
           <Button
@@ -420,196 +547,423 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
                 ),
               },
               { key: "purpose", label: "Purpose" },
+              { key: "organisation_count", label: "Organisations" },
+              { key: "edition_count", label: "Editions" },
+              {
+                key: "latest",
+                label: "Latest edition",
+                render: (r) => r.latest || "—",
+              },
+              {
+                key: "archived_at",
+                label: "Status",
+                render: (r) => (r.archived_at ? "Archived" : "Active"),
+              },
             ]}
             empty="Create a benchmark to start selecting organisations."
           />
         </Section>
       ) : (
         <>
-          {!locked && (
-            <StatGrid>
-              <StatTile
-                label="Included"
-                value={stats.total}
-                sub={`Of ${rows.length} organisations`}
-              />
-              <StatTile label="In multiple segments" value={stats.overlap} />
-              <StatTile label="Missing segment fields" value={stats.missing} />
-              <StatTile
-                label="Possible duplicates"
-                value={stats.duplicates.size}
-              />
-            </StatGrid>
+          <Tabs
+            tabs={sections}
+            current={tab}
+            onSelect={navigate}
+            label="Benchmark sections"
+          />
+          {archived && (
+            <Callout>
+              Archived · Read-only. Restore in Settings to make changes.
+            </Callout>
           )}
-          <Section
-            title={locked ? "Frozen edition" : "Edition draft"}
-            description={
-              locked
-                ? "Choose New edition to use the current organisation records."
-                : "Drafts include new organisations automatically. Exclusions and segment rules belong to this edition."
-            }
-            actions={
-              !locked && (
-                <Button
-                  loading={busy}
-                  variant="primary"
-                  disabled={
-                    !draft.name.trim() ||
-                    draft.segments.some(
-                      (s) => !s.name.trim() || !s.value.trim(),
-                    )
-                  }
-                  onClick={() => save("edition", draft)}
-                >
-                  Save draft
-                </Button>
-              )
-            }
-          >
-            <FieldGrid>
-              <Field label="Edition">
-                <Select
-                  value={draft.id || ""}
-                  onChange={async (e) => {
-                    const next = e.target.value;
-                    if (await discard()) {
-                      setDraft(
-                        data.editions.find((d) => d.id === next) || blank(),
-                      );
-                      setDirty(false);
-                      setNotice("");
-                    }
-                  }}
-                >
-                  <option value="">New edition</option>
-                  {data.editions.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Edition name">
-                <TextInput
-                  maxLength={180}
-                  disabled={locked}
-                  value={draft.name}
-                  onChange={(e) => edit({ name: e.target.value })}
-                  placeholder="e.g. 2026"
+          {tab === "Overview" && (
+            <>
+              <StatGrid>
+                <StatTile label="Organisations" value={rows.length} />
+                <StatTile label="Editions" value={data.editions.length} />
+                <StatTile
+                  label="Status"
+                  value={archived ? "Archived" : "Active"}
                 />
-              </Field>
-            </FieldGrid>
-            {!locked &&
-              draft.segments.map((rule, i) => (
-                <FieldGrid key={i}>
-                  <Field label="Segment name">
-                    <TextInput
-                      value={rule.name}
-                      onChange={(e) => updateRule(i, { name: e.target.value })}
-                    />
-                  </Field>
-                  <Field label="Match field">
-                    <Select
-                      value={rule.field}
-                      onChange={(e) =>
-                        updateRule(i, { field: e.target.value, value: "" })
-                      }
+              </StatGrid>
+              <Section
+                title="Configuration progress"
+                description="Each edition has its own participants and research configuration."
+                actions={
+                  <Button
+                    disabled={busy}
+                    onClick={() => navigate("Organisations")}
+                  >
+                    View organisations
+                  </Button>
+                }
+              >
+                <DataTable
+                  rows={data.editions}
+                  empty="Create an edition to select participants and configure research."
+                  columns={[
+                    {
+                      key: "name",
+                      label: "Edition",
+                      render: (r) => (
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            setDraft(r);
+                            navigate("Editions");
+                          }}
+                        >
+                          {r.name}
+                        </Button>
+                      ),
+                    },
+                    {
+                      key: "included",
+                      label: "Participants",
+                      render: (r) => r.included.length,
+                    },
+                    {
+                      key: "segments",
+                      label: "Segments",
+                      render: (r) => r.segments.length,
+                    },
+                    {
+                      key: "method_id",
+                      label: "Methodology",
+                      render: (r) =>
+                        r.method_id || r.frozen ? "Selected" : "Not selected",
+                    },
+                    {
+                      key: "run_state",
+                      label: "Research",
+                      render: (r) => r.run_state || "Draft",
+                    },
+                  ]}
+                />
+                {!archived && (
+                  <Button
+                    disabled={busy}
+                    onClick={() => {
+                      setDraft(blank());
+                      navigate("Editions");
+                    }}
+                  >
+                    New edition
+                  </Button>
+                )}
+              </Section>
+            </>
+          )}
+          {tab === "Settings" && (
+            <Section
+              title="Benchmark settings"
+              description="These preferences are saved for research configuration. Current execution limits and charges remain in GBP."
+              actions={
+                <Toolbar>
+                  {!archived && (
+                    <Button
+                      disabled={busy}
+                      onClick={() => show("settings", benchmark)}
                     >
-                      {Object.entries(fields).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
+                      Edit settings
+                    </Button>
+                  )}
+                  <Button disabled={busy} onClick={duplicate}>
+                    Duplicate benchmark
+                  </Button>
+                  <Button disabled={busy} onClick={lifecycle}>
+                    {archived ? "Restore" : "Archive"}
+                  </Button>
+                </Toolbar>
+              }
+            >
+              <p>
+                <strong>Name</strong> {benchmark.name}
+              </p>
+              <p>
+                <strong>Purpose</strong> {benchmark.purpose || "—"}
+              </p>
+              <p>
+                <strong>Search location</strong>{" "}
+                {new Intl.DisplayNames(["en-GB"], { type: "region" }).of(
+                  benchmark.search_location,
+                )}
+              </p>
+              <p>
+                <strong>Research language</strong> {benchmark.research_language}
+              </p>
+              <p>
+                <strong>Reporting language</strong>{" "}
+                {benchmark.reporting_language}
+              </p>
+              <p>
+                <strong>Display currency</strong> {benchmark.display_currency}
+              </p>
+            </Section>
+          )}
+          {tab === "Editions" && (
+            <>
+              {!locked && (
+                <StatGrid>
+                  <StatTile
+                    label="Included"
+                    value={stats.total}
+                    sub={`Of ${rows.length} organisations`}
+                  />
+                  <StatTile
+                    label="In multiple segments"
+                    value={stats.overlap}
+                  />
+                  <StatTile
+                    label="Missing segment fields"
+                    value={stats.missing}
+                  />
+                  <StatTile
+                    label="Possible duplicates"
+                    value={stats.duplicates.size}
+                  />
+                </StatGrid>
+              )}
+              <Section
+                title={
+                  frozen
+                    ? "Frozen edition"
+                    : archived
+                      ? "Edition"
+                      : "Edition draft"
+                }
+                description={
+                  locked
+                    ? "Saved membership and segment rules are read-only."
+                    : "Select participating organisations explicitly. New organisations stay unselected until added to this edition."
+                }
+                actions={
+                  <Toolbar>
+                    {draft.id && !archived && (
+                      <Button disabled={busy || dirty} onClick={editionCopy}>
+                        Duplicate edition
+                      </Button>
+                    )}
+                    {!locked && (
+                      <Button
+                        loading={busy}
+                        variant="primary"
+                        disabled={
+                          !draft.name.trim() ||
+                          draft.segments.some(
+                            (s) => !s.name.trim() || !s.value.trim(),
+                          )
+                        }
+                        onClick={() => save("edition", draft)}
+                      >
+                        Save draft
+                      </Button>
+                    )}
+                  </Toolbar>
+                }
+              >
+                <FieldGrid>
+                  <Field label="Edition">
+                    <Select
+                      value={draft.id || ""}
+                      onChange={async (e) => {
+                        const next = e.target.value;
+                        if (await discard()) {
+                          setDraft(
+                            data.editions.find((d) => d.id === next) || blank(),
+                          );
+                          setDirty(false);
+                          setNotice("");
+                        }
+                      }}
+                    >
+                      {!archived && <option value="">New edition</option>}
+                      {archived && !data.editions.length && (
+                        <option value="">No editions</option>
+                      )}
+                      {data.editions.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field label={`Equals · ${stats.counts[i]} matching`}>
-                    <Select
-                      value={rule.value}
-                      onChange={(e) => updateRule(i, { value: e.target.value })}
-                    >
-                      <option value="">Choose value</option>
-                      {[
-                        ...new Set(
-                          [
-                            rule.value,
-                            ...rows.flatMap((o) => o[rule.field]),
-                          ].filter(Boolean),
-                        ),
-                      ]
-                        .sort()
-                        .map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                    </Select>
+                  <Field label="Edition name">
+                    <TextInput
+                      maxLength={180}
+                      disabled={locked}
+                      value={draft.name}
+                      onChange={(e) => edit({ name: e.target.value })}
+                      placeholder="e.g. 2026"
+                    />
                   </Field>
-                  <Button
-                    onClick={() =>
-                      edit({
-                        segments: draft.segments.filter((_, j) => i !== j),
-                      })
-                    }
-                  >
-                    Remove segment
-                  </Button>
                 </FieldGrid>
-              ))}
-            {!locked && (
-              <Toolbar>
-                <Button
-                  onClick={() =>
-                    edit({
-                      segments: [
-                        ...draft.segments,
-                        { name: "", field: "country", value: "" },
-                      ],
-                    })
+                {locked &&
+                  draft.segments.map((r, i) => (
+                    <p key={i}>
+                      {r.name} · {fields[r.field]} = {r.value}
+                    </p>
+                  ))}
+                {!locked &&
+                  draft.segments.map((rule, i) => (
+                    <FieldGrid key={i}>
+                      <Field label="Segment name">
+                        <TextInput
+                          value={rule.name}
+                          onChange={(e) =>
+                            updateRule(i, { name: e.target.value })
+                          }
+                        />
+                      </Field>
+                      <Field label="Match field">
+                        <Select
+                          value={rule.field}
+                          onChange={(e) =>
+                            updateRule(i, { field: e.target.value, value: "" })
+                          }
+                        >
+                          {Object.entries(fields).map(([k, v]) => (
+                            <option key={k} value={k}>
+                              {v}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <Field label={`Equals · ${stats.counts[i]} matching`}>
+                        <Select
+                          value={rule.value}
+                          onChange={(e) =>
+                            updateRule(i, { value: e.target.value })
+                          }
+                        >
+                          <option value="">Choose value</option>
+                          {[
+                            ...new Set(
+                              [
+                                rule.value,
+                                ...rows.flatMap((o) => o[rule.field]),
+                              ].filter(Boolean),
+                            ),
+                          ]
+                            .sort()
+                            .map((v) => (
+                              <option key={v}>{v}</option>
+                            ))}
+                        </Select>
+                      </Field>
+                      <Button
+                        onClick={() =>
+                          edit({
+                            segments: draft.segments.filter((_, j) => i !== j),
+                          })
+                        }
+                      >
+                        Remove segment
+                      </Button>
+                    </FieldGrid>
+                  ))}
+                {!locked && (
+                  <Toolbar>
+                    <Button
+                      onClick={() =>
+                        edit({
+                          segments: [
+                            ...draft.segments,
+                            { name: "", field: "country", value: "" },
+                          ],
+                        })
+                      }
+                    >
+                      Add segment
+                    </Button>
+                    {dirty && <Pill tone="warn">Unsaved draft</Pill>}
+                  </Toolbar>
+                )}
+              </Section>
+
+              {(!archived || draft.id) && (
+                <Section
+                  title="Participants"
+                  description={
+                    frozen
+                      ? "Membership is frozen. Contact details shown are from the current organisation list."
+                      : "Select from this benchmark’s organisation list. Use Organisations to add or edit records."
+                  }
+                  actions={
+                    !locked && (
+                      <Toolbar>
+                        <Button
+                          onClick={() =>
+                            edit({ included: rows.map((r) => r.id) })
+                          }
+                        >
+                          Select all
+                        </Button>
+                        <Button onClick={() => edit({ included: [] })}>
+                          Clear selection
+                        </Button>
+                      </Toolbar>
+                    )
                   }
                 >
-                  Add segment
-                </Button>
-                {dirty && <Pill tone="warn">Unsaved draft</Pill>}
-              </Toolbar>
-            )}
-          </Section>
-          {!locked && (
+                  <DataTable
+                    rows={
+                      locked
+                        ? rows.filter((r) => stats.members.has(r.id))
+                        : rows
+                    }
+                    selectable={!locked}
+                    selected={draft.included}
+                    onSelectedChange={(included) => edit({ included })}
+                    getRowLabel={(r) => r.name}
+                    empty="No organisations to show."
+                    columns={[
+                      ...columns,
+                      {
+                        key: "segments",
+                        label: "Segments",
+                        render: (r) => (
+                          <>
+                            {stats.members.get(r.id)?.join(", ") || "—"}{" "}
+                            {stats.duplicates.has(r.id) && (
+                              <Pill tone="warn">Check duplicate</Pill>
+                            )}
+                          </>
+                        ),
+                      },
+                    ]}
+                  />
+                </Section>
+              )}
+            </>
+          )}
+          {tab === "Organisations" && (
             <Section
               title="Organisations"
-              description="Include one record from each duplicate pair or keep both if they are distinct. Edits apply across drafts of this benchmark."
+              description="Edits apply across drafts. Select participants separately in each edition."
               actions={
-                <>
-                  <Button
-                    disabled={busy || !data.directories.length}
-                    onClick={() => show("copy")}
-                  >
-                    Copy from directory
-                  </Button>
-                  <Button disabled={busy} onClick={() => show("organisation")}>
-                    Add organisation
-                  </Button>
-                </>
+                !archived && (
+                  <>
+                    <Button
+                      disabled={busy || !data.directories.length}
+                      onClick={() => show("copy")}
+                    >
+                      Copy from directory
+                    </Button>
+                    <Button
+                      disabled={busy}
+                      onClick={() => show("organisation")}
+                    >
+                      Add organisation
+                    </Button>
+                  </>
+                )
               }
             >
               <DataTable
                 rows={rows}
                 empty="Add an organisation directly or copy entries from a directory."
                 columns={[
-                  {
-                    key: "included",
-                    label: "Include",
-                    render: (r) => (
-                      <Checkbox
-                        aria-label={`Include ${r.name}`}
-                        checked={stats.members.has(r.id)}
-                        onChange={(e) =>
-                          edit({
-                            excluded: e.target.checked
-                              ? draft.excluded.filter((id) => id !== r.id)
-                              : [...draft.excluded, r.id],
-                          })
-                        }
-                      />
-                    ),
-                  },
                   ...columns,
                   {
                     key: "source",
@@ -620,65 +974,66 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
                             ?.name || "Directory copy"
                         : "Direct",
                   },
-                  {
-                    key: "segments",
-                    label: "Segments",
-                    render: (r) => (
-                      <>
-                        {stats.members.get(r.id)?.join(", ") || "—"}{" "}
-                        {stats.duplicates.has(r.id) && (
-                          <Pill tone="warn">Check duplicate</Pill>
-                        )}
-                      </>
-                    ),
-                  },
-                  {
-                    key: "edit",
-                    label: "Details",
-                    render: (r) => (
-                      <Button
-                        size="sm"
-                        disabled={busy}
-                        onClick={() =>
-                          show("organisation", {
-                            ...r,
-                            terms: r.labels.join("\n"),
-                          })
-                        }
-                      >
-                        Edit
-                      </Button>
-                    ),
-                  },
+                  ...(archived
+                    ? []
+                    : [
+                        {
+                          key: "edit",
+                          label: "Details",
+                          render: (r) => (
+                            <Button
+                              size="sm"
+                              disabled={busy}
+                              onClick={() =>
+                                show("organisation", {
+                                  ...r,
+                                  terms: r.labels.join("\n"),
+                                })
+                              }
+                            >
+                              Edit
+                            </Button>
+                          ),
+                        },
+                      ]),
                 ]}
               />
             </Section>
           )}
         </>
       )}
-      {!busy && (
-        <Methods
-          key={bid || "library"}
-          client={clientId}
-          staff={staff}
-          contact={contact}
-          edition={data ? draft : null}
-          setLockedId={setLockedId}
-          rows={rows}
-          dirty={dirty}
-        />
-      )}
+      {!busy &&
+        (!data ||
+          (tab === "Editions" && draft.id && (!archived || frozen))) && (
+          <Methods
+            archived={archived}
+            key={bid || "library"}
+            client={clientId}
+            staff={staff}
+            contact={contact}
+            edition={data ? draft : null}
+            setLockedId={setLockedId}
+            rows={rows}
+            dirty={dirty}
+          />
+        )}
       {modal && (
         <Dialog
           wide={modal === "copy"}
           title={
             modal === "copy"
               ? "Copy from directory"
-              : modal === "create"
-                ? "New benchmark"
-                : form.id
-                  ? "Edit organisation"
-                  : "Add organisation"
+              : settings
+                ? modal === "create"
+                  ? "New benchmark"
+                  : "Edit settings"
+                : copying
+                  ? modal === "duplicate"
+                    ? "Duplicate benchmark"
+                    : "Duplicate edition"
+                  : form.id
+                    ? "Edit organisation"
+                    : "Add organisation"
           }
           onClose={() => {
             if (!busy) {
@@ -703,7 +1058,7 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
                 if (!busy && form.name?.trim())
                   save(
                     modal,
-                    modal === "create"
+                    settings || copying
                       ? form
                       : {
                           ...form,
@@ -721,18 +1076,70 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
             >
               {input("name", "Name", {
                 required: true,
-                maxLength: modal === "create" ? 180 : 500,
+                maxLength: settings || copying ? 180 : 500,
               })}
-              {modal === "create" ? (
-                <Field label="Purpose">
-                  <Textarea
-                    maxLength={2000}
-                    value={form.purpose || ""}
-                    onChange={(e) =>
-                      setForm({ ...form, purpose: e.target.value })
-                    }
-                  />
-                </Field>
+              {copying ? (
+                <>
+                  {modal === "duplicate" && (
+                    <>
+                      <Field label="Copy contents">
+                        <Select
+                          value={form.scope}
+                          onChange={(e) =>
+                            setForm({ ...form, scope: e.target.value })
+                          }
+                        >
+                          <option value="settings">Settings only</option>
+                          <option value="organisations">
+                            Settings and organisations
+                          </option>
+                          <option
+                            value="edition"
+                            disabled={!data.editions.length}
+                          >
+                            Settings, organisations and selected edition
+                            configuration
+                          </option>
+                        </Select>
+                      </Field>
+                      {form.scope === "edition" && (
+                        <Field label="Source edition">
+                          <Select
+                            value={form.edition_id}
+                            onChange={(e) =>
+                              setForm({ ...form, edition_id: e.target.value })
+                            }
+                          >
+                            {data.editions.map((d) => (
+                              <option key={d.id} value={d.id}>
+                                {d.name}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+                      )}
+                    </>
+                  )}
+                  <p>
+                    Copies stay in this customer account. Edition copies use
+                    current organisation records and carry over membership,
+                    segments and the selected methodology. Research, evidence,
+                    approvals and reports stay with the original.
+                  </p>
+                </>
+              ) : settings ? (
+                <>
+                  <Field label="Purpose">
+                    <Textarea
+                      maxLength={2000}
+                      value={form.purpose || ""}
+                      onChange={(e) =>
+                        setForm({ ...form, purpose: e.target.value })
+                      }
+                    />
+                  </Field>
+                  <Preferences form={form} change={setForm} />
+                </>
               ) : (
                 <>
                   {input("website", "Website")}
@@ -759,7 +1166,13 @@ function BenchmarkWorkspace({ clientId, staff = false, contact }) {
                 loading={busy}
                 disabled={!form.name?.trim()}
               >
-                {modal === "create" ? "Create benchmark" : "Save organisation"}
+                {copying
+                  ? "Create copy"
+                  : modal === "settings"
+                    ? "Save settings"
+                    : modal === "create"
+                      ? "Create benchmark"
+                      : "Save organisation"}
               </Button>
             </form>
           )}

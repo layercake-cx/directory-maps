@@ -44,3 +44,10 @@ commit;
 begin;
 \ir ../migrations/_20261226200000_benchmark_delivery.rollback.sql
 rollback;
+begin;
+\ir ../migrations/20261227183000_benchmark_configuration.sql
+commit;
+\ir benchmark_configuration.sql
+begin;
+\ir ../migrations/_20261227183000_benchmark_configuration.rollback.sql
+rollback;

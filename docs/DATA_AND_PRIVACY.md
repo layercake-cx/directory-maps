@@ -7,6 +7,10 @@ This document describes every external system that Layercake Maps sends data to,
 **Audience:** Privacy officer, legal counsel, client DPO enquiries.  
 **Technical detail:** [INTEGRATION_ARCHITECTURE.md](./INTEGRATION_ARCHITECTURE.md)
 
+## Benchmark configuration
+
+A duplicate stays inside the same customer. Copying organisations creates independent local records including website, location, classification and source references. Research history, personal access grants and report contents stay with the source. Archiving retains data and authorised historical access. Managers can revoke access while archived. Configuration changes do not call a research provider or send new data to third parties. Admin events record identifiers, copy scope and counts, excluding purpose, research content and contact details.
+
 ## Benchmark research, review and delivery (Phases 3–5 staging)
 
 Managers check a confirmed Supabase Auth email and account ID, record a short verification reference and grant a single version until expiry. Avoid identity documents or sensitive details in that reference. Restricted tables retain the account ID, issuer, grant dates, individual report, decisions and access events. The email is matched at grant time. The authenticated portal returns the approved summary and recommendations only. Downloads are generated locally as text from a fresh, private no-store response. Revocation and archiving prevent further retrieval. They cannot recall local files. Evidence expiry and deletion periods await D2. Use synthetic data in staging.

@@ -24,11 +24,14 @@ import {
 } from "../ui/index.js";
 
 async function request(client, action, data = {}) {
-  const { data: result, error } = await supabase.rpc("benchmark_review", {
-    p_client: client,
-    p_action: action,
-    p_data: data,
-  });
+  const { data: result, error } = await supabase.rpc(
+    action === "inbox" ? "benchmark_workspace" : "benchmark_review",
+    {
+      p_client: client,
+      p_action: action,
+      p_data: data,
+    },
+  );
   if (error) throw error;
   return result;
 }
@@ -42,7 +45,7 @@ const purposes = [
   "Correction review",
 ];
 
-function Decision({ task, save, busy, close, error }) {
+function Decision({ archived, task, save, busy, close, error }) {
   const old = task.decision;
   const sources = task.result?.sources || [];
   const [form, set] = useState({
@@ -76,31 +79,33 @@ function Decision({ task, save, busy, close, error }) {
           close();
       }}
       footer={
-        <Button
-          variant="primary"
-          loading={busy}
-          disabled={
-            !dirty ||
-            !form.rationale.trim() ||
-            form.links.includes("") ||
-            (scored &&
-              (form.score === "" ||
-                +form.score < 0 ||
-                +form.score > 100 ||
-                form.confidence === "unknown" ||
-                !form.links.includes("supports")))
-          }
-          onClick={() =>
-            save({
-              ...form,
-              score: scored ? Number(form.score) : null,
-              task: task.id,
-              revision: old?.revision || 0,
-            })
-          }
-        >
-          Save decision
-        </Button>
+        !archived && (
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={
+              !dirty ||
+              !form.rationale.trim() ||
+              form.links.includes("") ||
+              (scored &&
+                (form.score === "" ||
+                  +form.score < 0 ||
+                  +form.score > 100 ||
+                  form.confidence === "unknown" ||
+                  !form.links.includes("supports")))
+            }
+            onClick={() =>
+              save({
+                ...form,
+                score: scored ? Number(form.score) : null,
+                task: task.id,
+                revision: old?.revision || 0,
+              })
+            }
+          >
+            Save decision
+          </Button>
+        )
       }
     >
       {error && <Callout tone="danger">{error}</Callout>}
@@ -158,6 +163,7 @@ function Decision({ task, save, busy, close, error }) {
             </p>
             <Field label={"Source " + (i + 1) + " assessment"}>
               <Select
+                disabled={archived}
                 value={form.links[i]}
                 onChange={(e) =>
                   patch({
@@ -179,6 +185,7 @@ function Decision({ task, save, busy, close, error }) {
       <FieldGrid>
         <Field label="Decision">
           <Select
+            disabled={archived}
             value={form.disposition}
             onChange={(e) => patch({ disposition: e.target.value })}
           >
@@ -191,6 +198,7 @@ function Decision({ task, save, busy, close, error }) {
         </Field>
         <Field label="Confidence">
           <Select
+            disabled={archived}
             value={form.confidence}
             onChange={(e) => patch({ confidence: e.target.value })}
           >
@@ -202,6 +210,7 @@ function Decision({ task, save, busy, close, error }) {
         {scored && (
           <Field label="Score (0–100)">
             <TextInput
+              disabled={archived}
               type="number"
               min="0"
               max="100"
@@ -216,6 +225,7 @@ function Decision({ task, save, busy, close, error }) {
         hint="Explain the score, gaps and how any contradictory evidence was resolved."
       >
         <Textarea
+          disabled={archived}
           rows={4}
           maxLength={3000}
           value={form.rationale}
@@ -271,7 +281,7 @@ function Results({ output }) {
   );
 }
 
-export function Review({ client, run, manage = false, log }) {
+export function Review({ archived, client, run, manage = false, log }) {
   const [team, setTeam] = useState([]);
   const [info, setInfo] = useState(null);
   const [purpose, setPurpose] = useState("");
@@ -374,7 +384,7 @@ export function Review({ client, run, manage = false, log }) {
               control={
                 <Switch
                   checked={u.enabled}
-                  disabled={busy}
+                  disabled={busy || (archived && !u.enabled)}
                   onChange={(enabled) => act("assign", { user: u.id, enabled })}
                 />
               }
@@ -503,6 +513,7 @@ export function Review({ client, run, manage = false, log }) {
       )}
       {detail && subject && (
         <Delivery
+          archived={archived}
           key={subject + purpose}
           client={client}
           run={run}
@@ -513,6 +524,7 @@ export function Review({ client, run, manage = false, log }) {
       )}
       {manage && info && (
         <Delivery
+          archived={archived}
           client={client}
           run={run}
           log={log}
@@ -529,7 +541,7 @@ export function Review({ client, run, manage = false, log }) {
               <Button disabled={busy} onClick={() => act("reports")}>
                 Refresh results
               </Button>
-              {info.manager && (
+              {!archived && info.manager && (
                 <Button
                   disabled={busy}
                   variant="primary"
@@ -582,6 +594,7 @@ export function Review({ client, run, manage = false, log }) {
                   Superseded. Review the latest results and create a new draft.
                 </Callout>
               ) : (
+                !archived &&
                 info.assigned && (
                   <>
                     {!selected.independent && (
@@ -619,6 +632,7 @@ export function Review({ client, run, manage = false, log }) {
       )}
       {task && (
         <Decision
+          archived={archived}
           task={task}
           error={error}
           busy={busy}
@@ -659,12 +673,20 @@ export function ReviewInbox({ client }) {
             {items.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name} · {t.edition}
+                {t.archived ? " · Archived" : ""}
               </option>
             ))}
           </Select>
         </Field>
       </Section>
-      {id && <Review key={id} run={id} client={client} />}
+      {id && (
+        <Review
+          archived={items.find((i) => i.id === id)?.archived}
+          key={id}
+          run={id}
+          client={client}
+        />
+      )}
     </>
   );
 }

@@ -8,6 +8,20 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-27 — [Production] Benchmark configuration
+
+Customers can manage a research programme, choose each study's participants and copy configuration independently of private results. Existing selections are preserved. Refresh older browser sessions after release before saving an edition.
+
+- [x] Local PostgreSQL fixture, forward and rollback rehearsal, two-customer and frozen-copy tests passed. Staff and manager component journeys passed. Isolated browser fixture loaded all four tabs with a clean console. Existing port 5173 was left alone.
+- [x] Staging `beqejxneehilplrtpntn` applied only `20261227183000_benchmark_configuration.sql`. CLI 2.75 lacks raw SQL and its temporary login lacked privileges. CLI 3.8 could not authenticate through Keychain. Used the documented fallback after local transaction rehearsal. Staging plan matched, atomic row-count, RLS and orphan checks passed and repeat plan was current.
+- [x] 17 Node tests, UI check and build passed. Existing sortable duplicate key and bundle size warnings remain.
+- [x] [Automatic preview](https://directory-maps-git-feat-2026-12-27-benchm-d32e50-layercake-apps.vercel.app/client/benchmarks) for PR #375 built successfully. The admin and customer routes served the same Component 1 bundle using the staging Supabase project.
+- Production authorised by the product owner. Signed-in staging verification was not independently observed.
+- [x] 27 December 2026, 18:54 UTC. Applied only `20261227183000_benchmark_configuration.sql` to production `gxixwdjfmegxcxfeflro` from an isolated checkout using the same CLI fallback as staging. Local rehearsal and database tests passed again. Atomic counts and ownership checks passed. Migration history matched, repeat plan was current, all three population tables retained RLS, ten archive guards were enabled and anonymous RPC access remained denied.
+- Automatic frontend verification follows the merge of [PR #375](https://github.com/layercake-cx/directory-maps/pull/375).
+
+Rollback by backing up settings and copied method selections, restoring archived benchmarks with approval, applying `supabase/migrations/_20261227183000_benchmark_configuration.rollback.sql` and reverting the PR to `9780c81`. This removes the new configuration fields and restores automatic inclusion for future additions. Existing study and research rows remain.
+
 ## 2026-12-27 — [Repository] Pull request compliance
 
 The [PR checklist and automated checks](PR_COMPLIANCE.md) help catch missing documentation, test evidence and rollback scripts before merge. Codex, Claude Code, Grok and Cursor share AGENTS.md. Main branch protection is deferred by request. The workflow uses read-only repository access and has no deployment step.

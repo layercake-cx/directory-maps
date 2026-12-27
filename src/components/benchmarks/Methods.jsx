@@ -293,8 +293,9 @@ function EditionCheck({
   log,
   owner,
   setLockedId,
+  archived,
 }) {
-  const [frozen, setFrozen] = useState(false);
+  const [frozen, setFrozen] = useState(edition.frozen);
   const [method, choose] = useState("");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -303,7 +304,7 @@ function EditionCheck({
     let active = true;
     request(client, "selection", { edition: edition.id })
       .then((r) => {
-        if (active) choose(r.method || "");
+        if (active) choose(r.method || edition.method_id || "");
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -314,15 +315,15 @@ function EditionCheck({
     return () => {
       active = false;
     };
-  }, [client, edition.id]);
+  }, [client, edition.id, edition.method_id]);
   async function validate() {
     setBusy(true);
     setResult(null);
     setError("");
     try {
-      const excluded = new Set(edition.excluded);
+      const included = new Set(edition.included);
       const members = rows
-        .filter((r) => !excluded.has(r.id))
+        .filter((r) => included.has(r.id))
         .map(({ id, revision }) => ({ id, revision }))
         .sort((a, b) => a.id.localeCompare(b.id));
       const data = await request(client, "preview", {
@@ -347,7 +348,7 @@ function EditionCheck({
   }
   return (
     <>
-      {!frozen && (
+      {!archived && !frozen && (
         <Section
           title="Validate edition"
           description="Check and save the planned inputs before research. Validation leaves the edition editable and makes no provider calls."
@@ -418,6 +419,7 @@ function EditionCheck({
         </Section>
       )}
       <Execution
+        archived={archived}
         client={client}
         edition={edition}
         preview={result}
@@ -441,6 +443,7 @@ export default function Methods({
   rows,
   dirty,
   setLockedId,
+  archived,
 }) {
   const { user } = useAuth();
   const [library, setLibrary] = useState(null);
@@ -549,6 +552,7 @@ export default function Methods({
       {note && <Callout>{note}</Callout>}
       {edition?.id && library.manager && (
         <EditionCheck
+          archived={archived}
           setLockedId={setLockedId}
           owner={contact?.role === "owner"}
           key={JSON.stringify([
@@ -565,134 +569,140 @@ export default function Methods({
           log={log}
         />
       )}
-      <Section
-        title="Research library"
-        description="Published versions are shared within this customer workspace. Drafts are personal."
-        actions={
-          <>
-            <Button onClick={() => open(fresh("skill"))}>New skill</Button>
-            <Button
-              disabled={!skills.length}
-              onClick={() => open(fresh("method"))}
-            >
-              New methodology
-            </Button>
-          </>
-        }
-      >
-        <DataTable
-          rows={library.items}
-          empty="Publish a skill first, then combine skill versions into a methodology."
-          columns={[
-            { key: "name", label: "Name" },
-            {
-              key: "kind",
-              label: "Type",
-              render: (r) => (r.kind === "method" ? "Methodology" : "Skill"),
-            },
-            {
-              key: "version",
-              label: "Version",
-              render: (r) => (
-                <Pill>
-                  {r.published ? "Published" : "Draft"} v{r.version}
-                </Pill>
-              ),
-            },
-            {
-              key: "edit",
-              label: "Action",
-              render: (r) => (
-                <Button size="sm" disabled={busy} onClick={() => open(r)}>
-                  {r.published ? "View or revise" : "Edit draft"}
+      {!edition && (
+        <>
+          {" "}
+          <Section
+            title="Research library"
+            description="Published versions are shared within this customer workspace. Drafts are personal."
+            actions={
+              <>
+                <Button onClick={() => open(fresh("skill"))}>New skill</Button>
+                <Button
+                  disabled={!skills.length}
+                  onClick={() => open(fresh("method"))}
+                >
+                  New methodology
                 </Button>
-              ),
-            },
-          ]}
-        />
-      </Section>
-      {library.manager && !rows && library.team.length > 0 && (
-        <Section
-          title="Research authors"
-          description="Grant existing team members access to this library. Author access alone does not include organisation records."
-        >
-          {library.team.map((m) => (
-            <SettingRow
-              key={m.id}
-              label={m.name || m.id}
-              control={
-                <Switch
-                  checked={m.enabled}
-                  disabled={busy}
-                  onChange={(enabled) =>
-                    apply("author", { user: m.id, enabled })
+              </>
+            }
+          >
+            <DataTable
+              rows={library.items}
+              empty="Publish a skill first, then combine skill versions into a methodology."
+              columns={[
+                { key: "name", label: "Name" },
+                {
+                  key: "kind",
+                  label: "Type",
+                  render: (r) =>
+                    r.kind === "method" ? "Methodology" : "Skill",
+                },
+                {
+                  key: "version",
+                  label: "Version",
+                  render: (r) => (
+                    <Pill>
+                      {r.published ? "Published" : "Draft"} v{r.version}
+                    </Pill>
+                  ),
+                },
+                {
+                  key: "edit",
+                  label: "Action",
+                  render: (r) => (
+                    <Button size="sm" disabled={busy} onClick={() => open(r)}>
+                      {r.published ? "View or revise" : "Edit draft"}
+                    </Button>
+                  ),
+                },
+              ]}
+            />
+          </Section>
+          {library.manager && !rows && library.team.length > 0 && (
+            <Section
+              title="Research authors"
+              description="Grant existing team members access to this library. Author access alone does not include organisation records."
+            >
+              {library.team.map((m) => (
+                <SettingRow
+                  key={m.id}
+                  label={m.name || m.id}
+                  control={
+                    <Switch
+                      checked={m.enabled}
+                      disabled={busy}
+                      onChange={(enabled) =>
+                        apply("author", { user: m.id, enabled })
+                      }
+                    />
                   }
                 />
-              }
-            />
-          ))}
-        </Section>
-      )}
-      {editor && (
-        <Dialog
-          wide
-          title={editor.id ? version(editor) : "New " + title}
-          onClose={async () => {
-            if (
-              !busy &&
-              (!modified ||
-                (await confirm({
-                  title: "Discard changes?",
-                  confirmLabel: "Discard",
-                })))
-            ) {
-              setEditor(null);
-              setModified(false);
-              setError("");
-            }
-          }}
-          footer={
-            <>
-              <Button
-                disabled={busy || !editor.name.trim()}
-                onClick={() => submit("draft")}
-              >
-                Save {title} draft
-              </Button>
-              <Button
-                variant="primary"
-                loading={busy}
-                disabled={!editor.name.trim()}
-                onClick={() => submit("publish")}
-              >
-                Publish {title}
-              </Button>
-            </>
-          }
-        >
-          {error && <Callout tone="danger">{error}</Callout>}
-          {editor.published && (
-            <Callout>
-              Saving creates a new revision. The published version remains
-              available.
-            </Callout>
+              ))}
+            </Section>
           )}
-          <Field label="Title">
-            <TextInput
-              maxLength={180}
-              value={editor.name}
-              onChange={(e) => {
-                setModified(true);
-                setEditor({ ...editor, name: e.target.value });
+          {editor && (
+            <Dialog
+              wide
+              title={editor.id ? version(editor) : "New " + title}
+              onClose={async () => {
+                if (
+                  !busy &&
+                  (!modified ||
+                    (await confirm({
+                      title: "Discard changes?",
+                      confirmLabel: "Discard",
+                    })))
+                ) {
+                  setEditor(null);
+                  setModified(false);
+                  setError("");
+                }
               }}
-            />
-          </Field>
-          {editor.kind === "skill" ? (
-            <Skill body={editor.body} patch={patch} />
-          ) : (
-            <Method body={editor.body} patch={patch} skills={skills} />
+              footer={
+                <>
+                  <Button
+                    disabled={busy || !editor.name.trim()}
+                    onClick={() => submit("draft")}
+                  >
+                    Save {title} draft
+                  </Button>
+                  <Button
+                    variant="primary"
+                    loading={busy}
+                    disabled={!editor.name.trim()}
+                    onClick={() => submit("publish")}
+                  >
+                    Publish {title}
+                  </Button>
+                </>
+              }
+            >
+              {error && <Callout tone="danger">{error}</Callout>}
+              {editor.published && (
+                <Callout>
+                  Saving creates a new revision. The published version remains
+                  available.
+                </Callout>
+              )}
+              <Field label="Title">
+                <TextInput
+                  maxLength={180}
+                  value={editor.name}
+                  onChange={(e) => {
+                    setModified(true);
+                    setEditor({ ...editor, name: e.target.value });
+                  }}
+                />
+              </Field>
+              {editor.kind === "skill" ? (
+                <Skill body={editor.body} patch={patch} />
+              ) : (
+                <Method body={editor.body} patch={patch} skills={skills} />
+              )}
+            </Dialog>
           )}
-        </Dialog>
+        </>
       )}
     </>
   );

@@ -17,15 +17,23 @@ const segments = [
   { name: "Trade", field: "labels", value: "Sector: Trade" },
 ];
 test("counts distinct subjects, overlaps, missing fields and duplicate candidates", () => {
-  const result = analyse(rows, { segments, excluded: [] });
+  const result = analyse(rows, { segments, included: [1, 2, 3] });
   assert.deepEqual(result.counts, [1, 2]);
   assert.deepEqual([result.total, result.overlap, result.missing], [3, 1, 1]);
   assert.deepEqual([...result.duplicates], [1, 2]);
 });
-test("exclusions affect only this edition", () => {
-  const result = analyse(rows, { segments, excluded: [2] });
+test("selections affect only this edition", () => {
+  const result = analyse(rows, { segments, included: [1, 3] });
   assert.equal(result.total, 2);
   assert.equal(result.duplicates.size, 0);
   assert.equal(result.missing, 0);
   assert.equal(rows.length, 3);
+});
+
+test("new editions and later additions require explicit selection", () => {
+  assert.equal(analyse(rows, { segments, included: [] }).total, 0);
+  assert.deepEqual(
+    [...analyse(rows, { segments, included: [1] }).members.keys()],
+    [1],
+  );
 });
