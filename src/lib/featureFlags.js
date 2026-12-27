@@ -12,6 +12,7 @@ import { supabase } from "./supabase";
  * boundary — the underlying tables stay tenant-scoped by their own RLS.
  */
 
+export const BENCHMARKS_FLAG = "benchmarks";
 export const DIRECTORIES_FLAG = "directories";
 export const DIRECTORY_PAGES_FLAG = "directory_pages";
 export const CUSTOM_DOMAIN_FLAG = "custom_domain";

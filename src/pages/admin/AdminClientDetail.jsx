@@ -12,6 +12,7 @@ import { fetchMapsForList } from "../../lib/mapsList.js";
 import { useArchiveFlow } from "../../components/archive/useArchiveFlow.jsx";
 import { useArchivedByName } from "../../lib/archive.js";
 import MapsList from "../../components/maps/MapsList.jsx";
+import Benchmarks from "../../components/benchmarks/Benchmarks.jsx";
 import DirectoriesDashboard from "../../components/directories/DirectoriesDashboard.jsx";
 import { recordAdminEvent } from "../../lib/adminEvents.js";
 import CategorisationsPanel from "../../components/directories/CategorisationsPanel.jsx";
@@ -26,6 +27,7 @@ import "../../styles/wave-c/clients.css";
 import { DOMAINS_SUBTITLE } from "../../lib/clientDomains.js";
 import { getLimitReachedMessage } from "../../lib/entitlementMessages.js";
 import {
+  BENCHMARKS_FLAG,
   DIRECTORIES_FLAG,
   DIRECTORY_PAGES_FLAG,
   CUSTOM_DOMAIN_FLAG,
@@ -49,6 +51,7 @@ export default function AdminClientDetail() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [subscriptionActiveOverride, setSubscriptionActiveOverride] = useState(false);
+  const [benchmarksEnabled, setBenchmarksEnabled] = useState(false);
   const [directoriesFlagEnabled, setDirectoriesFlagEnabled] = useState(false);
   const [directoryPagesFlagEnabled, setDirectoryPagesFlagEnabled] = useState(false);
   const [directoryPagesFlagSaving, setDirectoryPagesFlagSaving] = useState(false);
@@ -132,6 +135,7 @@ export default function AdminClientDetail() {
       setName(c?.name ?? "");
       setSlug(c?.slug ?? "");
       setSubscriptionActiveOverride(!!c?.subscription_active_override);
+      setBenchmarksEnabled((flagOverrides ?? []).some((o) => o.flag_key === BENCHMARKS_FLAG && o.enabled));
       setDirectoriesFlagEnabled(
         (flagOverrides ?? []).some((o) => o.flag_key === DIRECTORIES_FLAG && o.enabled === true)
       );
@@ -444,6 +448,26 @@ export default function AdminClientDetail() {
 
   const detailsToggles = [
     {
+      key: BENCHMARKS_FLAG,
+      label: "Benchmarks",
+      description: "Enable draft benchmark populations for this customer's managers and staff.",
+      checked: benchmarksEnabled,
+      disabled: flagSaving,
+      onChange: async (next) => {
+        setFlagSaving(true);
+        setErr("");
+        try {
+          await setClientFeatureOverride(clientId, BENCHMARKS_FLAG, next);
+          setBenchmarksEnabled(next);
+          recordEvent("ops_feature_flag_changed", { flag: BENCHMARKS_FLAG, enabled: next, actor_admin_scope: "platform_admin" });
+        } catch (e) {
+          setErr(e.message);
+        } finally {
+          setFlagSaving(false);
+        }
+      },
+    },
+    {
       key: "directories",
       label: "Directories & Categories",
       description: "Show the Directories and Categories sections in this customer's portal. Saved immediately.",
@@ -521,6 +545,13 @@ export default function AdminClientDetail() {
                 error={err}
               />
             </>
+          )}
+
+          {activeTab === "benchmarks" && (
+            benchmarksEnabled ? <Benchmarks key={clientId} clientId={clientId} staff /> :
+              <PageLayout head={{ title: "Benchmarks" }}>
+                <Section title="Enable Benchmarks in Customer details" description="Turn on the Benchmarks feature for this workspace to build a population." />
+              </PageLayout>
           )}
 
           {activeTab === "directories" && (

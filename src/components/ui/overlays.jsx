@@ -341,7 +341,8 @@ export function useUnsavedGuard(dirty) {
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      // Some section links reset the open editor even at the same URL.
+      if (!a.hasAttribute("data-reset-view") && url.pathname === window.location.pathname && url.search === window.location.search) return;
       e.preventDefault();
       e.stopPropagation();
       Promise.resolve(confirmRef.current({

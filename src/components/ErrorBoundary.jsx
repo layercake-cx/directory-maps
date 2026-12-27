@@ -17,12 +17,13 @@ export default class ErrorBoundary extends React.Component {
       message: error?.message ?? String(error),
       stack: error?.stack,
       componentStack: info?.componentStack,
-      context: { boundary: "root" },
+      context: { boundary: this.props.scope ?? "root" },
     });
   }
 
   render() {
     if (this.state.error) {
+      if (this.props.fallback) return this.props.fallback;
       const e = this.state.error;
       return (
         <div

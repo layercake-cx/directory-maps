@@ -43,7 +43,13 @@ export default function FeaturePanel({ title, backHref, backLabel, subtitle, pri
   function renderItem(item) {
     const active = isItemActive(item.route);
     return (
-      <Link key={item.route} to={item.route} className="nav-item" aria-current={active ? "page" : undefined}>
+      <Link
+        key={item.route}
+        to={item.route}
+        data-reset-view={item.id === "benchmarks" || undefined}
+        className="nav-item"
+        aria-current={active ? "page" : undefined}
+      >
         <span>{item.label}</span>
         {item.ai ? <SparkIcon size={12} className="spark--sm nav-spark" /> : null}
         {item.count != null && <span className="nav-count">{item.count}</span>}
