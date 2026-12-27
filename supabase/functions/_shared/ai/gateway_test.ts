@@ -225,3 +225,16 @@ Deno.test("every registered AI feature maps to a capability that has a recommend
   }
   assert(capabilities.has("ECONOMY_MODEL") && capabilities.has("FAST_MODEL"));
 });
+
+Deno.test("pinned benchmark route rejects another customer's integration before credential access",async()=>{
+ const {generateBenchmark}=await import("./gateway.ts");
+ let read=false;
+ const query={select:()=>query,eq:(_k:string,_v:string)=>query,maybeSingle:()=>Promise.resolve({data:null})};
+ const db={from:()=>query,rpc:()=>{read=true;}};
+ let denied=false;
+ try{
+ await generateBenchmark({db:db as never,clientId:"other",product:"directory_maps",feature:"benchmark_research",capability:"STANDARD_MODEL"},
+ {messages:[],system:"",maxTokens:1},{provider:"anthropic",model:"test",integration:"foreign",input:1,output:1});
+ }catch(e){denied=e instanceof AiUnavailableError}
+ if(!denied||read)throw Error("Unscoped credential read");
+});

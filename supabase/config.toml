@@ -33,3 +33,7 @@ verify_jwt = false
 # "invite" kind authenticates the caller itself. See send_claim_link/index.ts.
 [functions.send_claim_link]
 verify_jwt = false
+
+# One-use scheduler tickets, consumed by the service-only claim RPC before work.
+[functions.process_benchmark_tasks]
+verify_jwt = false

@@ -94,7 +94,29 @@ export function aiUnavailableBody(err: AiUnavailableError) {
 const EMPTY_USAGE: AiUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, totalTokens: 0 };
 
 export async function generate(ctx: AiContext, req: AiGenerateRequest): Promise<AiGenerateResult> {
-  const route = await resolveRoute(ctx);
+  return generateOnRoute(ctx, req, await resolveRoute(ctx));
+}
+
+/** Budgeted runs must execute the approved model, even after a default changes. */
+export async function generateBenchmark(ctx: AiContext, req: AiGenerateRequest, pin: {
+  provider: string; model: string; integration: string; input: number; output: number;
+}) {
+  const { data: connection, error } = await ctx.db.from("integrations").select("id")
+    .eq("client_id", ctx.clientId).eq("provider", pin.provider).eq("id", pin.integration)
+    .eq("integration_type", "ai").eq("status", "connected").maybeSingle();
+  if (error || !connection) throw new AiUnavailableError("no_connection", "Connection unavailable");
+  const secret = await ctx.db.rpc("read_integration_secret", { p_integration_id: connection.id });
+  if (secret.error || !secret.data) throw new AiUnavailableError("no_connection", "Credential unavailable");
+  return generateOnRoute(ctx, req, {
+    provider: pin.provider, model: pin.model, integrationId: connection.id,
+    apiKey: secret.data, source: "customer", modelRow: {
+      provider: pin.provider, model_id: pin.model, status: "active",
+      price_input_per_mtok: pin.input / 100, price_output_per_mtok: pin.output / 100, currency: "GBP",
+    },
+  });
+}
+
+async function generateOnRoute(ctx: AiContext, req: AiGenerateRequest, route: AiRoute): Promise<AiGenerateResult> {
 
   const adapter = getAdapter(route.provider);
   if (!adapter) {
@@ -117,7 +139,7 @@ export async function generate(ctx: AiContext, req: AiGenerateRequest): Promise<
     result = await adapter.generate(route.apiKey, route.model, req);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    await recordUsage(ctx, route, EMPTY_USAGE, performance.now() - started, message);
+    await recordUsage(ctx, route, EMPTY_USAGE, performance.now() - started, ctx.feature === "benchmark_research" ? "Benchmark provider error" : message);
     throw err instanceof AiProviderError ? err : new AiProviderError(message);
   }
   await recordUsage(ctx, route, result.usage, performance.now() - started, null);

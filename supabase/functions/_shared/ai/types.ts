@@ -55,6 +55,7 @@ export type AiGenerateRequest = {
   system: string;
   messages: AiMessage[];
   maxTokens: number;
+  signal?: AbortSignal;
   tools?: AiToolDef[];
   toolChoice?: AiToolChoice;
   /** Provider-hosted web search. Only some providers support it (see AiAdapter.capabilities). */
@@ -64,6 +65,7 @@ export type AiGenerateRequest = {
 export type AiUsage = {
   /** Non-cached input tokens (incl. cache writes). */
   inputTokens: number;
+  searchRequests?: number;
   outputTokens: number;
   cachedInputTokens: number;
   totalTokens: number;

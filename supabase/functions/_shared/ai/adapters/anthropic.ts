@@ -50,6 +50,7 @@ type AnthropicResponse = {
   stop_reason?: string;
   content?: AnthropicBlock[];
   usage?: {
+    server_tool_use?: { web_search_requests?: number };
     input_tokens?: number;
     output_tokens?: number;
     cache_creation_input_tokens?: number;
@@ -85,7 +86,7 @@ export const anthropicAdapter: AiAdapter = {
       headers: { "x-api-key": apiKey, "anthropic-version": API_VERSION, "content-type": "application/json" },
       body: JSON.stringify(body),
       // A hung provider call would otherwise outlive the Edge Function and leave queue jobs stuck in 'processing'.
-      signal: AbortSignal.timeout(30_000),
+      signal: req.signal ?? AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
@@ -112,6 +113,7 @@ export const anthropicAdapter: AiAdapter = {
       toolCalls,
       stopReason: toStopReason(json.stop_reason),
       usage: {
+        ...(req.webSearch ? { searchRequests: u.server_tool_use?.web_search_requests } : {}),
         inputTokens,
         outputTokens,
         cachedInputTokens,
