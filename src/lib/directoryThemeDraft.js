@@ -1,3 +1,4 @@
+import { loadBrand, resolveBrand } from "./directoryBrand.js";
 import { NATURAL } from "./directoryThemePresets.js";
 import { AI_COLOUR_KEYS, isAiHex } from "./askAiTheme.js";
 
@@ -78,7 +79,7 @@ export function themeFromDirectory(directory) {
   for (const key of AI_COLOUR_KEYS) if (isAiHex(t[key])) next[key] = t[key];
   if (t.aiShowLauncher === false) next.aiShowLauncher = false;
   Object.assign(next, cardKeysFrom(t));
-  return next;
+  return loadBrand(next, t, !Object.keys(t).length);
 }
 
 // Card listing layout (docs/DIRECTORY_CARD_LAYOUT_SPEC.md §6). Mirrors
@@ -131,14 +132,20 @@ export function applyPresetValues(theme, values) {
     Object.assign(merged, presetRegionDefaults(merged));
     merged.headerText = clean.headerText || merged.inkColor;
   }
-  merged.footerLinkedToHeader = false;
-  return merged;
+  merged.footerLinkedToHeader = clean.footerLinkedToHeader === true;
+  const result = loadBrand(merged, clean, !clean.brand);
+  if (theme.brand && !clean.brand && !Object.hasOwn(clean, "logoUrl")) {
+    const { primaryLogo, reversedLogo, useReversed } = theme.brand;
+    Object.assign(result.brand, { primaryLogo, reversedLogo, useReversed });
+  }
+  // Presets omit AI overrides. Preserve their concrete values without dangling palette IDs.
+  return resolveBrand(result);
 }
 
 /** Normalises the draft into the object written to directories.theme_json. */
 export function serializeTheme(theme) {
   const showTitle = theme.showHeaderTitle !== false;
-  const base = withoutRetiredColours(theme);
+  const base = withoutRetiredColours(resolveBrand(theme));
   for (const key of AI_COLOUR_KEYS) if (!isAiHex(base[key])) delete base[key];
   if (base.aiShowLauncher !== false) delete base.aiShowLauncher;
   for (const key of CARD_KEYS) delete base[key];

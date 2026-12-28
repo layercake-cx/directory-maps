@@ -25,10 +25,9 @@
 .shell .b4-range-row input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--shell-accent); }
 
 /* ---- Tab groups (Look & feel) ---- */
-.shell .b4-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 28px; border-bottom: 1px solid var(--shell-line); }
-.shell .b4-tabgroup { display: flex; flex-direction: column; gap: 2px; }
-.shell .b4-tabgroup-label { font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--shell-text-muted); }
-.shell .b4-tabgroup-row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.shell .b4-tabs { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--shell-line); }
+.shell .b4-brand-row > .select, .shell .b4-brand-row > .input { flex: 1; min-width: 140px; max-width: 100%; }
+.shell .b4-logo-preview.b4-reversed { background: var(--shell-ink); }
 .shell .b4-tabs .tab:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
 /* ---- Theme cards ---- */
@@ -145,3 +144,6 @@
 .shell .b4-lsd-option:hover, .shell .b4-lsd-option:focus-visible { background: var(--shell-ground); }
 .shell .b4-lsd-option:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
 .shell .b4-lsd-empty { position: absolute; z-index: var(--z-menu); top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 10px 12px; font-size: var(--fs-small); color: var(--shell-text-muted); background: var(--shell-surface); border: 1px solid var(--shell-line); border-radius: var(--radius-item); }
+.shell .b4-groups { flex-wrap: wrap; }
+.shell .b4-brand-row .field-label, .shell .b4-brand-row .field-hint { overflow-wrap: anywhere; }
+.shell .b4-brand-row > .b4-grow { flex-basis: 260px; }

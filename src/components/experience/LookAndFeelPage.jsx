@@ -4,6 +4,7 @@ import { useDirectory } from "../../hooks/useDirectory.js";
 import { updateDirectory } from "../../lib/directories.js";
 import {
   DIRECTORY_THEME_PRESETS,
+  NATURAL,
   FONT_CATALOG,
   getThemePreset,
   listOrgPresets,
@@ -11,7 +12,7 @@ import {
   renameThemePreset,
   deleteThemePreset,
 } from "../../lib/directoryThemePresets.js";
-import { uploadDirectoryLogo, uploadDirectoryFavicon, uploadDirectoryHeroBanner } from "../../lib/directoryBranding.js";
+import { uploadReversedLogo, uploadDirectoryLogo, uploadDirectoryFavicon, uploadDirectoryHeroBanner } from "../../lib/directoryBranding.js";
 import { listAttachedCategorisations } from "../../lib/categorisations.js";
 import {
   CARD_CTA_DEFAULT,
@@ -31,7 +32,7 @@ import {
   themeFromDirectory,
   withoutRetiredColours,
 } from "../../lib/directoryThemeDraft.js";
-import { AI_COLOUR_KEYS, resolveAiTokens, withoutAiColours } from "../../lib/askAiTheme.js";
+import { AI_COLOUR_KEYS, isAiHex, resolveAiTokens, withoutAiColours } from "../../lib/askAiTheme.js";
 import {
   Button,
   Callout,
@@ -58,14 +59,17 @@ import GradientBackgroundField, { RangeField } from "./GradientBackgroundField.j
 import SitePreview from "./SitePreview.jsx";
 import "../../styles/wave-a/batch-4.css";
 
-const FONT_OPTIONS = Object.keys(FONT_CATALOG);
+import { Palette, BrandFonts, Source, fontOptions } from "./BrandFields.jsx";
+import { brandPreset, changeSource, colours, resolveBrand } from "../../lib/directoryBrand.js";
 
 const TAB_GROUPS = [
-  { label: "Whole site", tabs: [["theme", "Theme"], ["identity", "Logo & identity"], ["colours", "Colours"], ["askai", "Ask AI"], ["typography", "Typography"]] },
-  { label: "Page areas", tabs: [["header", "Header"], ["hero", "Hero banner"], ["listings", "Listings"], ["footer", "Footer"]] },
+  { label: "Brand", tabs: [["identity", "Logo & identity"], ["palette", "Colour palette"], ["fonts", "Fonts"]] },
+  { label: "Site styles", tabs: [["colours", "Colours"], ["typography", "Typography"]] },
+  { label: "Page areas", tabs: [["header", "Header"], ["hero", "Hero banner"], ["listings", "Listings"], ["askai", "Ask AI"], ["footer", "Footer"]] },
+  { label: "Themes", tabs: [["theme", "Browse themes"]] },
 ];
 const TAB_IDS = TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t[0]));
-const HIGHLIGHT = { theme: null, identity: "header", colours: "body", askai: "askai", typography: "body", header: "header", hero: "hero", listings: "body", footer: "footer" };
+const HIGHLIGHT = { theme: null, fonts: "body", palette: "body", identity: "header", colours: "body", askai: "askai", typography: "body", header: "header", hero: "hero", listings: "body", footer: "footer" };
 
 const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
 const hasColouredTerm = (cat) => (cat?.terms ?? []).some((t) => HEX_RE.test(t.color || ""));
@@ -138,12 +142,24 @@ export default function LookAndFeelPage() {
   const { directory, client, directoryId, clientId, basePath, canManage, recordEvent, refetch } = useDirectory();
   const [params, setParams] = useSearchParams();
   const tabParam = params.get("tab");
-  const tab = TAB_IDS.includes(tabParam) ? tabParam : "theme";
+  const tab = TAB_IDS.includes(tabParam) ? tabParam : "identity";
   const setTab = useCallback((id) => setParams({ tab: id }, { replace: true }), [setParams]);
-  const onTabKey = useTabKeys(TAB_IDS, tab, setTab);
+  const group = TAB_GROUPS.find(g => g.tabs.some(([id]) => id === tab));
+  const onTabKey = useTabKeys(group.tabs.map(([id]) => id), tab, setTab);
 
   const [base, setBase] = useState(() => themeFromDirectory(directory));
   const [theme, setTheme] = useState(base);
+  const families = [...new Set([theme.fontHeading, theme.fontBody, theme.brand.fonts.fontHeading, theme.brand.fonts.fontBody])]
+    .filter(name => Object.hasOwn(FONT_CATALOG, name)).map(name => "family=" + FONT_CATALOG[name]).join("&");
+  useEffect(() => {
+    if (!families) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.referrerPolicy = "no-referrer";
+    link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [families]);
   const dirtyCount = useMemo(() => countChangedFields(theme, base), [theme, base]);
   const dirty = dirtyCount > 0;
   useUnsavedGuard(dirty);
@@ -168,6 +184,7 @@ export default function LookAndFeelPage() {
   const [aiToken, setAiToken] = useState(null); // token whose field is hovered/focused, outlined in the preview
 
   const logoInput = useRef(null);
+  const reversedInput = useRef(null);
   const faviconInput = useRef(null);
   const heroInput = useRef(null);
   const [categorisations, setCategorisations] = useState([]);
@@ -196,18 +213,32 @@ export default function LookAndFeelPage() {
     };
   }, [clientId]);
 
-  const set = useCallback((key, value) => {
+  const patch = useCallback((changes) => {
     setErr("");
-    setTheme((t) => {
-      const next = { ...t, [key]: value };
-      if (key === "headerBackground" && t.footerLinkedToHeader) next.footerBackground = value;
-      return next;
+    setTheme(t => {
+      const links = { ...t.brand.links };
+      for (const key of Object.keys(changes)) delete links[key];
+      return resolveBrand({ ...t, ...changes, brand: { ...t.brand, links } });
     });
   }, []);
-  const patch = useCallback((p) => {
+  const updateBrand = useCallback((changes) => {
     setErr("");
-    setTheme((t) => ({ ...t, ...p }));
+    setTheme(t => resolveBrand({ ...t, brand: { ...t.brand, ...changes } }));
   }, []);
+  const set = (key, value) => patch({ [key]: value });
+  const change = (key, id) => {
+    setErr("");
+    setTheme(t => {
+      const next = changeSource(t, key, id, NATURAL);
+      if (id === "custom" && AI_COLOUR_KEYS.includes(key) && !next[key]) next[key] = resolveAiTokens(t)[key];
+      return next;
+    });
+  };
+  const source = (key, label, control) => (
+    <Source key={key} automatic={AI_COLOUR_KEYS.includes(key) && !theme[key]} brand={theme.brand} field={key} label={label} change={change}>{control}</Source>
+  );
+  const paletteError = theme.brand.palette.some(c => !isAiHex(c.value) || !c.name.trim())
+    ? "Give every brand colour a name and a six-digit hex value in Colour palette." : "";
 
   function requestApply(values, name, presetId) {
     const run = () => {
@@ -220,10 +251,11 @@ export default function LookAndFeelPage() {
   }
 
   async function saveAsTheme(name) {
+    if (paletteError) return setErr(paletteError);
     setErr("");
     try {
       setPresetBusy(true);
-      const saved = await saveThemePreset(clientId, name, withoutAiColours(withoutRetiredColours(theme)));
+      const saved = await saveThemePreset(clientId, name, withoutAiColours(withoutRetiredColours({ ...theme, brand: brandPreset(theme) })));
       setOrgPresets((rows) => [saved, ...rows]);
       recordEvent?.("directory_theme_preset_saved", { client_id: clientId, preset_id: saved.id });
       setDialog(null);
@@ -268,7 +300,9 @@ export default function LookAndFeelPage() {
     setErr("");
     try {
       setUploading(kind);
-      set(key, await fn(directoryId, file));
+      const url = await fn(directoryId, file);
+      if (key === "primaryLogo" || key === "reversedLogo") updateBrand({ [key]: url });
+      else set(key, url);
     } catch (e2) {
       setErr(e2?.message ?? String(e2));
     } finally {
@@ -277,6 +311,7 @@ export default function LookAndFeelPage() {
   };
 
   async function save() {
+    if (paletteError) return setErr(paletteError);
     setErr("");
     try {
       setSaving(true);
@@ -284,6 +319,7 @@ export default function LookAndFeelPage() {
       const prev = serializeTheme(base);
       await updateDirectory(directoryId, { theme_json: next });
       recordEvent?.("directory_branding_updated", {
+        client_id: clientId,
         directory_id: directoryId,
         has_logo: !!next.logoUrl,
         has_favicon: !!next.faviconUrl,
@@ -312,7 +348,9 @@ export default function LookAndFeelPage() {
   const aiAnySet = AI_COLOUR_KEYS.some((k) => theme[k]);
   const aiField = (key, label, hint, contrast) => (
     <div key={key} onMouseEnter={() => setAiToken(key)} onMouseLeave={() => setAiToken(null)} onFocus={() => setAiToken(key)} onBlur={() => setAiToken(null)}>
-      <OptionalColourField label={label} hint={hint} value={theme[key]} fallback={aiResolved[key]} onChange={(v) => set(key, v)} contrast={contrast} />
+      {source(key, label, theme.brand.links[key]
+        ? <ColourField label={label} hint={hint} value={theme[key]} disabled contrast={contrast} />
+        : <OptionalColourField label={label} hint={hint} value={theme[key]} fallback={aiResolved[key]} onChange={(v) => set(key, v)} contrast={contrast} />)}
     </div>
   );
   const liveUrl = directory?.published_at && client?.slug && directory?.slug ? `https://maps.layercake-cx.biz/directories/${client.slug}/${directory.slug}` : null;
@@ -331,7 +369,7 @@ export default function LookAndFeelPage() {
         subtitle: "How the published directory looks to visitors. Edits stay unsaved until you save, and go live when you publish.",
         actions: headActions,
       }}
-      preview={<SitePreview theme={theme} directoryName={directory?.name} highlight={HIGHLIGHT[tab]} aiToken={aiToken} cardColours={cardPreviewColours(theme, categorisations)} />}
+      preview={<SitePreview onEdit={setTab} theme={theme} directoryName={directory?.name} highlight={HIGHLIGHT[tab]} aiToken={aiToken} cardColours={cardPreviewColours(theme, categorisations)} />}
       saveBar={{
         dirtyCount,
         saving,
@@ -343,38 +381,34 @@ export default function LookAndFeelPage() {
         onSave: save,
       }}
     >
-      <div role="tablist" aria-label="Look and feel sections" className="b4-tabs" onKeyDown={onTabKey}>
-        {TAB_GROUPS.map((g) => (
-          <div key={g.label} className="b4-tabgroup" role="presentation">
-            <span className="b4-tabgroup-label" aria-hidden="true">{g.label}</span>
-            <div className="b4-tabgroup-row" role="presentation">
-              {g.tabs.map(([id, label]) => (
-                <button
-                  key={id}
-                  id={`ui-tab-${id}`}
-                  type="button"
-                  role="tab"
-                  className="tab"
-                  aria-selected={tab === id}
-                  aria-current={tab === id ? "page" : undefined}
-                  aria-controls={`ui-panel-${id}`}
-                  tabIndex={tab === id ? 0 : -1}
-                  onClick={() => setTab(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+      <SegmentedControl className="b4-groups" label="Look and feel" value={group.tabs[0][0]} onChange={setTab}
+        options={TAB_GROUPS.map(g => ({ label: g.label, value: g.tabs[0][0] }))} />
+      <div role="tablist" aria-label={group.label} className="b4-tabs" onKeyDown={onTabKey}>
+        {group.tabs.map(([id, label]) => (
+          <button
+            key={id}
+            id={`ui-tab-${id}`}
+            type="button"
+            role="tab"
+            className="tab"
+            aria-selected={tab === id}
+            aria-current={tab === id ? "page" : undefined}
+            aria-controls={`ui-panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
         ))}
       </div>
 
+      {paletteError && <Callout tone="warn">{paletteError}</Callout>}
       <div className="b4-panel" role="tabpanel" id={`ui-panel-${tab}`} aria-labelledby={`ui-tab-${tab}`} tabIndex={0}>
         {tab === "theme" && (
           <>
             <Section
               title="Theme"
-              description="Start from a ready-made look, or reuse one your organisation saved. Applying a theme replaces colours, fonts, header and footer styling. Built-in themes keep your logo, favicon, banner, site name and text sizes; themes you saved also bring the logo, favicon and banner they were saved with."
+              description="Start from a ready-made look, or reuse one your organisation saved. Applying a theme replaces colours, fonts, header and footer styling, including palette links. Ask AI keeps its current overrides as custom colours. Built-in themes keep your logo, favicon, banner, site name and text sizes; themes you saved also bring the logo, favicon and banner they were saved with."
             />
             {clientId && (
               <Section
@@ -429,44 +463,33 @@ export default function LookAndFeelPage() {
             <Section title="Logo & identity" description="Your logo, site name and favicon, used across the whole published site.">
               <div className="b4-row b4-row--between">
                 <h3 className="b4-subhead">Logo</h3>
-                <Pill tone="neutral">Shown in: site header</Pill>
+                <Pill tone="neutral">Primary</Pill>
               </div>
               <div className="b4-row">
-                {theme.logoUrl ? (
-                  <img src={theme.logoUrl} alt="Current logo" className="b4-logo-preview" />
+                {theme.brand.primaryLogo ? (
+                  <img src={theme.brand.primaryLogo} alt="Current logo" className="b4-logo-preview" />
                 ) : (
                   // dynamic: the directory's primary colour
                   <div aria-hidden="true" className="b4-logo-placeholder" style={{ background: theme.primaryColor }} />
                 )}
                 <Button disabled={!!uploading} onClick={() => logoInput.current?.click()}>
-                  {uploading === "logo" ? "Uploading…" : theme.logoUrl ? "Replace" : "Upload logo"}
+                  {uploading === "logo" ? "Uploading…" : theme.brand.primaryLogo ? "Replace" : "Upload logo"}
                 </Button>
-                {theme.logoUrl && <Button onClick={() => set("logoUrl", "")}>Remove</Button>}
-                <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={upload("logo", uploadDirectoryLogo, "logoUrl")} />
+                {theme.brand.primaryLogo && <Button onClick={() => updateBrand({ primaryLogo: "" })}>Remove</Button>}
+                <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={upload("logo", uploadDirectoryLogo, "primaryLogo")} />
               </div>
               <p className="field-hint">PNG, JPG or WebP, up to 2 MB.</p>
-              <RangeField
-                label="Logo height"
-                hint={`${LOGO_HEIGHT_MIN}–${LOGO_HEIGHT_MAX} px. Width follows automatically.`}
-                min={LOGO_HEIGHT_MIN}
-                max={LOGO_HEIGHT_MAX}
-                value={theme.logoMaxHeight}
-                onChange={(v) => set("logoMaxHeight", v)}
-                number={{
-                  label: "Logo height in pixels",
-                  unit: "px",
-                  onChange: (e) => set("logoMaxHeight", Math.min(LOGO_HEIGHT_MAX, Math.max(LOGO_HEIGHT_MIN, Number(e.target.value) || LOGO_HEIGHT_DEFAULT))),
-                }}
-              />
             </Section>
 
-            <Section title="Header shows" as="h3">
-              <SegmentedControl
-                label="Header shows"
-                value={headerShowsOf(theme)}
-                onChange={(v) => patch(headerShowsPatch(v))}
-                options={[{ value: "logo", label: "Logo only" }, { value: "logoText", label: "Logo + site name" }, { value: "text", label: "Site name only" }]}
-              />
+            <Section title="Reversed logo" as="h3" description="Optional alternative for dark headers. Choose which version to display under Header.">
+              <div className="b4-row">
+                {theme.brand.reversedLogo && <img src={theme.brand.reversedLogo} alt="Reversed logo" className="b4-logo-preview b4-reversed" />}
+                <Button disabled={!!uploading} onClick={() => reversedInput.current?.click()}>{theme.brand.reversedLogo ? "Replace reversed logo" : "Upload reversed logo"}</Button>
+                {theme.brand.reversedLogo && <Button onClick={() => updateBrand({ reversedLogo: "", useReversed: false })}>Remove</Button>}
+                <input ref={reversedInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={upload("reversed", uploadReversedLogo, "reversedLogo")} />
+              </div>
+            </Section>
+            <Section title="Site name" as="h3">
               <Field
                 label="Site name"
                 hint="Leave blank to use the directory name. It also labels the logo link for screen readers, so it applies even when the header shows the logo only."
@@ -493,26 +516,25 @@ export default function LookAndFeelPage() {
           </>
         )}
 
+        {tab === "palette" && <Palette brand={theme.brand} update={updateBrand} />}
+        {tab === "fonts" && <BrandFonts brand={theme.brand} update={updateBrand} />}
         {tab === "colours" && (
-          <Section title="Colours" description="The palette used for links, buttons, highlights and page backgrounds. Badges show how readable each colour is on the page background.">
-            <div className="b4-colour-list">
-              <ColourField label="Primary" hint="Links and buttons" value={theme.primaryColor} onChange={(v) => set("primaryColor", v)} contrast={contrastOf(theme.primaryColor, bgHex)} />
-              <ColourField label="Accent" hint="Highlights and the AI search icon" value={theme.accentColor} onChange={(v) => set("accentColor", v)} contrast={contrastOf(theme.accentColor, bgHex)} />
-              <ColourField label="Page background" hint="Behind all page content" value={theme.backgroundColor} onChange={(v) => set("backgroundColor", v)} base />
-            </div>
-            <details className="b4-details">
-              <summary>More colours</summary>
-              <div className="b4-colour-list b4-details-body">
-                <ColourField label="Link hover" value={theme.primaryDarkColor} onChange={(v) => set("primaryDarkColor", v)} />
-                <ColourField label="Cards and panels" hint="Listing cards, the filters sidebar, menus, and the search box." value={theme.surfaceColor} onChange={(v) => set("surfaceColor", v)} />
-                <ColourField label="Logo areas, tags, and hover" hint="Tinted fill behind logos, tags, chips, and when you hover a row. Also the default panel colour if an entry has none of its own." value={theme.surfaceAltColor} onChange={(v) => set("surfaceAltColor", v)} />
-                <ColourField label="Main text" value={theme.inkColor} onChange={(v) => set("inkColor", v)} contrast={contrastOf(theme.inkColor, bgHex)} />
-                <ColourField label="Secondary text" hint="Descriptions, addresses, breadcrumbs, and empty-state notes." value={theme.mutedColor} onChange={(v) => set("mutedColor", v)} contrast={contrastOf(theme.mutedColor, bgHex)} />
-                <ColourField label="Borders and dividers" value={theme.lineColor} onChange={(v) => set("lineColor", v)} />
-                <ColourField label="Badge background" hint="Also the homepage search band." value={theme.sageColor} onChange={(v) => set("sageColor", v)} />
-                <ColourField label="Badge text" value={theme.sageInkColor} onChange={(v) => set("sageInkColor", v)} contrast={contrastOf(theme.sageInkColor, theme.sageColor)} />
-              </div>
-            </details>
+          <Section title="Site colours" description="Choose a brand colour to follow the palette, or Custom for an independent colour. Reset restores the original brand role or the Natural theme value.">
+            {[
+              ["Buttons and links", ["primaryColor", "primaryDarkColor", "accentColor"]],
+              ["Backgrounds and surfaces", ["backgroundColor", "surfaceColor", "surfaceAltColor", "lineColor"]],
+              ["Text", ["inkColor", "mutedColor"]],
+              ["Badges and tags", ["sageColor", "sageInkColor"]],
+            ].map(([title, keys]) => (
+              <Section key={title} title={title} as="h3">
+                {keys.map(key => source(key, colours[key],
+                  <ColourField label={colours[key]} value={theme[key]} disabled={!!theme.brand.links[key]}
+                    onChange={v => set(key, v)} base={key === "backgroundColor"}
+                    contrast={key === "sageInkColor" ? contrastOf(theme[key], theme.sageColor)
+                      : ["primaryColor", "primaryDarkColor", "accentColor", "inkColor", "mutedColor"].includes(key) ? contrastOf(theme[key], bgHex) : undefined} />
+                ))}
+              </Section>
+            ))}
           </Section>
         )}
 
@@ -556,9 +578,9 @@ export default function LookAndFeelPage() {
             <div className="b4-font-grid">
               {[["fontHeading", "Heading font"], ["fontBody", "Body font"]].map(([key, label]) => (
                 <div key={key} className="b4-stack b4-stack--tight">
-                  <Field label={label}>
-                    <Select value={theme[key]} onChange={(e) => set(key, e.target.value)} options={FONT_OPTIONS.map((f) => ({ value: f, label: f }))} />
-                  </Field>
+                  {source(key, label, <Field label={label}>
+                    <Select disabled={!!theme.brand.links[key]} value={theme[key]} onChange={(e) => set(key, e.target.value)} options={fontOptions} />
+                  </Field>)}
                   {/* dynamic: sample in the chosen font */}
                   <span className="b4-font-sample" style={{ fontFamily: `"${theme[key]}", ${key === "fontHeading" ? "serif" : "sans-serif"}` }}>
                     The quick brown fox
@@ -585,8 +607,31 @@ export default function LookAndFeelPage() {
             title="Header"
             description={<>The bar across the top of every page. Logo and site name are set in <Button variant="ghost" size="sm" className="b4-link-btn" onClick={() => setTab("identity")}>Logo &amp; identity</Button>.</>}
           >
-            <GradientBackgroundField name="header-bg" label="Background" value={theme.headerBackground} onChange={(v) => set("headerBackground", v)} fallbackColor={HEADER_BG_DEFAULT.color} />
-            <ColourField label="Text colour" hint="Site name and navigation links" value={theme.headerText} onChange={(v) => set("headerText", v)} contrast={contrastOf(theme.headerText, theme.headerBackground)} />
+              <SegmentedControl
+                label="Header shows"
+                value={headerShowsOf(theme)}
+                onChange={(v) => patch(headerShowsPatch(v))}
+                options={[{ value: "logo", label: "Logo only" }, { value: "logoText", label: "Logo + site name" }, { value: "text", label: "Site name only" }]}
+              />
+              {theme.brand.reversedLogo && <Field label="Logo version">
+                <Select value={theme.brand.useReversed ? "reversed" : "primary"} onChange={e => updateBrand({ useReversed: e.target.value === "reversed" })}
+                  options={[{ value: "primary", label: "Primary" }, { value: "reversed", label: "Reversed" }]} />
+              </Field>}
+              <RangeField
+                label="Logo height"
+                hint={`${LOGO_HEIGHT_MIN}–${LOGO_HEIGHT_MAX} px. Width follows automatically.`}
+                min={LOGO_HEIGHT_MIN}
+                max={LOGO_HEIGHT_MAX}
+                value={theme.logoMaxHeight}
+                onChange={(v) => set("logoMaxHeight", v)}
+                number={{
+                  label: "Logo height in pixels",
+                  unit: "px",
+                  onChange: (e) => set("logoMaxHeight", Math.min(LOGO_HEIGHT_MAX, Math.max(LOGO_HEIGHT_MIN, Number(e.target.value) || LOGO_HEIGHT_DEFAULT))),
+                }}
+              />
+            {source("headerBackground", "Header background", <GradientBackgroundField name="header-bg" label="Background" value={theme.headerBackground} onChange={(v) => set("headerBackground", v)} fallbackColor={HEADER_BG_DEFAULT.color} disabled={!!theme.brand.links.headerBackground} />)}
+            {source("headerText", "Header text", <ColourField label="Text colour" hint="Site name and navigation links" value={theme.headerText} onChange={(v) => set("headerText", v)} contrast={contrastOf(theme.headerText, theme.headerBackground)} disabled={!!theme.brand.links.headerText} />)}
           </Section>
         )}
 
@@ -644,7 +689,7 @@ export default function LookAndFeelPage() {
                       ]}
                     />
                   </Field>
-                  {missingChosen && <Callout tone="warning">The category this was set to is no longer attached to the directory, so cards use your Primary colour.</Callout>}
+                  {missingChosen && <Callout tone="warn">The category this was set to is no longer attached to the directory, so cards use your Primary colour.</Callout>}
                   {chosenCat && colourBy !== "__auto" && !hasColouredTerm(chosenCat) && (
                     <p className="field-hint">
                       <Link to={`${basePath}/categories`}>Give its terms colours in Categories</Link> to see them here.
@@ -670,13 +715,13 @@ export default function LookAndFeelPage() {
             <Checkbox
               label="Match header"
               checked={theme.footerLinkedToHeader === true}
-              onChange={(e) => patch(e.target.checked ? { footerLinkedToHeader: true, footerBackground: theme.headerBackground } : { footerLinkedToHeader: false })}
+              onChange={(e) => patch({ footerLinkedToHeader: e.target.checked })}
             />
-            <GradientBackgroundField name="footer-bg" label="Background" value={theme.footerBackground} onChange={(v) => set("footerBackground", v)} fallbackColor={FOOTER_BG_DEFAULT.color} disabled={theme.footerLinkedToHeader === true} collapseStops />
+            {!theme.footerLinkedToHeader && source("footerBackground", "Footer background", <GradientBackgroundField name="footer-bg" label="Background" value={theme.footerBackground} onChange={(v) => set("footerBackground", v)} fallbackColor={FOOTER_BG_DEFAULT.color} collapseStops disabled={!!theme.brand.links.footerBackground} />)}
             <div className="b4-colour-list">
-              <ColourField label="Text" value={theme.footerText} onChange={(v) => set("footerText", v)} contrast={contrastOf(theme.footerText, theme.footerBackground)} />
-              <ColourField label="Links" value={theme.footerLink} onChange={(v) => set("footerLink", v)} contrast={contrastOf(theme.footerLink, theme.footerBackground)} />
-              <ColourField label="Links on hover" value={theme.footerLinkHover} onChange={(v) => set("footerLinkHover", v)} contrast={contrastOf(theme.footerLinkHover, theme.footerBackground)} />
+            {source("footerText", "Footer text", <ColourField label="Text" value={theme.footerText} onChange={(v) => set("footerText", v)} contrast={contrastOf(theme.footerText, theme.footerBackground)} disabled={!!theme.brand.links.footerText} />)}
+            {source("footerLink", "Footer links", <ColourField label="Links" value={theme.footerLink} onChange={(v) => set("footerLink", v)} contrast={contrastOf(theme.footerLink, theme.footerBackground)} disabled={!!theme.brand.links.footerLink} />)}
+            {source("footerLinkHover", "Footer hover", <ColourField label="Links on hover" value={theme.footerLinkHover} onChange={(v) => set("footerLinkHover", v)} contrast={contrastOf(theme.footerLinkHover, theme.footerBackground)} disabled={!!theme.brand.links.footerLinkHover} />)}
             </div>
           </Section>
         )}

@@ -6,3 +6,6 @@
 .xp-browserbar { background: #eceff1; padding: 6px 10px; display: flex; gap: 6px; align-items: center; }
 .xp-browserbar i { width: 8px; height: 8px; border-radius: 50%; background: #b5bcc4; display: block; }
 .xp-sitepreview [data-ai-hl="true"] { outline: 2px solid #12828a; outline-offset: 1px; }
+.xp-sitepreview.xp-mobile { max-width: 235px; margin-inline: auto; overflow-wrap: anywhere; }
+.xp-sitepreview .xp-edit { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: none; cursor: pointer; z-index: 1; }
+.xp-sitepreview .xp-edit:hover, .xp-sitepreview .xp-edit:focus-visible { outline: 2px dashed var(--shell-accent); outline-offset: -3px; }
