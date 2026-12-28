@@ -7,6 +7,10 @@ This document describes every external system that Layercake Maps sends data to,
 **Audience:** Privacy officer, legal counsel, client DPO enquiries.  
 **Technical detail:** [INTEGRATION_ARCHITECTURE.md](./INTEGRATION_ARCHITECTURE.md)
 
+## Directory font previews
+
+Look & feel loads brand and site font previews from Google Fonts. The browser requests catalogue family names and weights from Google and downloads the font files. Google receives normal connection information such as the IP address and browser details. The stylesheet request suppresses the referrer. No directory name, palette labels, logo URLs or sample content are included in the request. Logo variants use the existing public directory media storage.
+
 ## Research library uploads
 
 Single Markdown files, filenames, resource metadata, uploader account IDs and timestamps are held privately in Supabase for the owning customer. Authorised workspace authors and managers can read prior uploads, including archived resources. Archive retains all versions. Keep credentials, personal records and private research results out of instructions. Upload and download do not send files to research providers or public publishing. Events use identifiers, version numbers, resource types and error codes only.

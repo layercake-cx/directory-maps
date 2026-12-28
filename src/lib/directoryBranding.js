@@ -45,3 +45,7 @@ export async function uploadDirectoryFavicon(directoryId, file) {
 export async function uploadDirectoryHeroBanner(directoryId, file) {
   return uploadDirectoryBrandAsset(directoryId, file, "hero-banner", HERO_BANNER_MAX_BYTES);
 }
+
+export function uploadReversedLogo(directoryId, file) {
+  return uploadDirectoryBrandAsset(directoryId, file, "logo-reversed");
+}

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Select, SegmentedControl } from "../ui/index.js";
 import "./site-preview.css";
 import { resolveAiTokens } from "../../lib/askAiTheme.js";
 import {
@@ -26,7 +27,13 @@ const PREVIEW_ENTRIES = [
   ["Coastal Collective", "Bristol"],
 ];
 
-export default function SitePreview({ theme, directoryName, highlight = null, aiToken = null, cardColours = [] }) {
+export default function SitePreview({ theme, directoryName, highlight = null, aiToken = null, cardColours = [], onEdit }) {
+  const [view, setPage] = useState("home");
+  const [device, setDevice] = useState("desktop");
+  const mobile = device === "mobile";
+  const edit = (target, label) => onEdit && (
+    <button type="button" className="xp-edit" aria-label={`Edit ${label}`} title={`Edit ${label}`} onClick={() => onEdit(target)} />
+  );
   const headerBgRaw = backgroundToCss(theme.headerBackground, HEADER_BG_DEFAULT.color);
   const hasBanner = !!theme.heroBannerUrl;
   const headerBg = hasBanner ? applyAlphaToCssColors(headerBgRaw, 0.6) : headerBgRaw;
@@ -101,15 +108,22 @@ export default function SitePreview({ theme, directoryName, highlight = null, ai
 
   return (
     <div>
+      {onEdit && <div className="b4-row b4-brand-row">
+        <Select aria-label="Preview page" value={view} onChange={e => setPage(e.target.value)}
+          options={[{ value: "home", label: "Homepage" }, { value: "entry", label: "Entry page" }, { value: "content", label: "Content page" }]} />
+        <SegmentedControl label="Preview width" value={device} onChange={setDevice}
+          options={[{ value: "desktop", label: "Desktop" }, { value: "mobile", label: "Mobile" }]} />
+      </div>}
       <p className="xp-help" style={{ marginBottom: 6 }} aria-live="polite">
         {highlight ? <>Editing: <strong>{REGION_LABELS[highlight]}</strong></> : "Preview of your published site"}
       </p>
-      <div className="xp-sitepreview" aria-label="Site preview">
-        <style>{`.xp-pv-flink:hover { color: ${theme.footerLinkHover || theme.footerLink} !important; }`}</style>
+      <div className={mobile ? "xp-sitepreview xp-mobile" : "xp-sitepreview"} aria-label="Site preview">
+        <style>{`.xp-region:hover .xp-pv-flink { color: ${theme.footerLinkHover || theme.footerLink} !important; }`}</style>
         <div className="xp-browserbar" aria-hidden="true"><i /><i /><i /><span style={{ marginLeft: 8, color: "#5b6470", fontSize: 11 }}>{(directoryName || "directory").toLowerCase().replace(/\s+/g, "-")}.com</span></div>
         <div style={{ background: theme.backgroundColor, position: "relative" }}>
           <div className="xp-region" data-hl={hl("hero")} style={{ position: "absolute", inset: "0 0 auto 0", height: hasBanner ? bannerH + 40 : 0, pointerEvents: "none", backgroundImage: hasBanner ? `linear-gradient(to bottom, transparent 20%, ${theme.backgroundColor} 92%), url(${JSON.stringify(theme.heroBannerUrl)})` : undefined, backgroundSize: "cover", backgroundPosition: "center top" }} />
           <div className="xp-region" data-hl={hl("header")} style={{ position: "relative", background: headerBg, color: theme.headerText, padding: "10px 14px", display: "flex", alignItems: "center", gap: 8 }}>
+            {edit("header", "header")}
             {showLogo && (theme.logoUrl ? <img src={theme.logoUrl} alt="" style={{ height: logoH, width: "auto", objectFit: "contain" }} /> : <div style={{ width: logoH, height: logoH, borderRadius: 6, background: theme.primaryColor }} />)}
             {showName && <strong style={{ fontFamily: headingFont }}>{name}</strong>}
           </div>
@@ -117,13 +131,17 @@ export default function SitePreview({ theme, directoryName, highlight = null, ai
             <div className="xp-region" data-hl="true" style={{ position: "relative", height: 40, display: "flex", alignItems: "center", justifyContent: "center", color: "#5b6470" }}>No banner yet</div>
           )}
           <div className="xp-region" data-hl={hl("body")} style={{ position: "relative", padding: 14, color: theme.inkColor, fontFamily: bodyFont, fontSize: baseSize, display: "grid", gap: 8 }}>
-            <div style={{ fontFamily: headingFont, fontSize: Math.min(26, h1), fontWeight: 700 }}>Find an organisation</div>
+            {edit(view === "home" ? "listings" : "typography", view === "home" ? "listings" : "typography")}
+            <div style={{ fontFamily: headingFont, fontSize: Math.min(26, h1), fontWeight: 700 }}>
+              {view === "home" ? "Find an organisation" : view === "entry" ? PREVIEW_ENTRIES[0][0] : "About this directory"}
+            </div>
+            {view === "home" ? <>
             <div style={{ display: "flex", alignItems: "center", gap: 6, background: theme.surfaceColor, border: `1px solid ${theme.lineColor}`, borderRadius: 8, padding: "6px 10px" }}>
               <span aria-hidden="true" style={{ color: theme.accentColor, fontWeight: 700 }}>✦</span>
               <span style={{ color: theme.mutedColor }}>Search the directory…</span>
             </div>
             {theme.listingLayout === "cards" ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "1fr 1fr", gap: 8 }}>
                 {PREVIEW_ENTRIES.map(([n, place], i) => (
                   <div key={n} style={{ background: theme.surfaceColor, border: `1px solid ${theme.lineColor}`, borderRadius: 8, overflow: "hidden" }}>
                     {/* dynamic: the term colour (or primary) this card's stripe would use */}
@@ -149,11 +167,20 @@ export default function SitePreview({ theme, directoryName, highlight = null, ai
                 ))}
               </div>
             )}
-            <div><span style={{ display: "inline-block", background: theme.primaryColor, color: "#fff", borderRadius: 6, padding: "5px 10px", fontWeight: 600 }}>View all</span> <a href="#" onClick={(e) => e.preventDefault()} style={{ color: theme.primaryColor }}>link</a></div>
+            </> : (
+              <div style={{ background: theme.surfaceColor, border: `1px solid ${theme.lineColor}`, borderRadius: 8, padding: 12 }}>
+                <div style={{ color: theme.mutedColor }}>{view === "entry" ? "Cardiff · Education" : "Our community"}</div>
+                <p>{view === "entry" ? "Training and support for medical educators across Wales." : "Explore local organisations, compare services and find the right team."}</p>
+                <strong style={{ fontFamily: headingFont, fontSize: lengthAmount(theme.fontSizeH2, "rem", 2) * 7 }}>{view === "entry" ? "Contact details" : "How to join"}</strong>
+                <p style={{ color: theme.primaryColor }}>{view === "entry" ? "Visit website" : "Send an enquiry"}</p>
+              </div>
+            )}
+            <div><span style={{ display: "inline-block", background: theme.primaryColor, color: "#fff", borderRadius: 6, padding: "5px 10px", fontWeight: 600 }}>View all</span> <span style={{ color: theme.primaryColor }}>Browse</span></div>
           </div>
           <div className="xp-region" data-hl={hl("footer")} style={{ position: "relative", background: footerBg, color: theme.footerText, padding: "10px 14px", display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+            {edit("footer", "footer")}
             <span style={{ fontFamily: headingFont }}>{name}</span>
-            <a href="#" className="xp-pv-flink" onClick={(e) => e.preventDefault()} style={{ color: theme.footerLink }}>Browse all entries</a>
+            <span className="xp-pv-flink" style={{ color: theme.footerLink }}>Browse all entries</span>
           </div>
         </div>
       </div>

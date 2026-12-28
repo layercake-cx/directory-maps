@@ -8,6 +8,17 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-28 — [Staging] Directory brand system
+
+Directory managers can name colours and choose fonts once, then link site styles and page areas to them. Existing custom values stay independent. The editor saves ordinary colour, font and logo values alongside the links so the published site and system emails keep working.
+
+- [x] Local build, UI checks, brand tests and Chrome sample editor checks.
+- [x] [PR #377](https://github.com/layercake-cx/directory-maps/pull/377) built successfully on Vercel at `b6599cc`. The [Look & feel preview](https://directory-maps-git-feat-2026-12-28-direct-7544cd-layercake-apps.vercel.app/admin/clients/a1b92aba-fcfb-485a-b1ba-c8d93344ff72/directories/5645c858-0a9a-4787-8944-d8a5529089a9/look-and-feel) redirects to Vercel sign-in.
+- [ ] Signed-in staging checks for both portals, including real uploads, save, reload, publish and system email rendering.
+- [ ] Production verification after merge.
+
+Rollback by reverting the frontend change to `c790cd3`. No database or function rollback is needed. The previous editor reads the resolved settings but saving there can discard brand links. Back up the directory theme before editing on the previous version.
+
 ## 2026-12-28 — [Production] Research library
 
 Customers can upload a single Markdown file per methodology, research skill or report skill. Previous versions and existing study definitions remain available. New Markdown resources await edition configuration and execution support.

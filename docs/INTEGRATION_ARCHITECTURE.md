@@ -6,6 +6,10 @@ This document describes how **Directory Maps** connects to external systems, wha
 
 ---
 
+## Directory brand previews
+
+Look & feel requests a Google Fonts stylesheet for the distinct catalogue entries used by the brand and the resolved site typography. The editor removes the stylesheet on change or unmount. No keys or new environment variables are involved. Logo variants use separate paths under the directory ID in the existing Supabase directory-media bucket.
+
 ## Benchmark execution
 
 The customer chooses a pinned model in the existing AI catalogue. The gateway verifies the integration belongs to the frozen customer before reading its Vault credential. Hosted search uses Anthropic with one search per request. No new provider key is introduced. A staff rate card supplies GBP ceilings. The attempt ledger is authoritative for run charges, including search. Generic AI usage events estimate token cost only.
