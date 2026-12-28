@@ -7,6 +7,10 @@ This document describes every external system that Layercake Maps sends data to,
 **Audience:** Privacy officer, legal counsel, client DPO enquiries.  
 **Technical detail:** [INTEGRATION_ARCHITECTURE.md](./INTEGRATION_ARCHITECTURE.md)
 
+## Research library uploads
+
+Single Markdown files, filenames, resource metadata, uploader account IDs and timestamps are held privately in Supabase for the owning customer. Authorised workspace authors and managers can read prior uploads, including archived resources. Archive retains all versions. Keep credentials, personal records and private research results out of instructions. Upload and download do not send files to research providers or public publishing. Events use identifiers, version numbers, resource types and error codes only.
+
 ## Benchmark configuration
 
 A duplicate stays inside the same customer. Copying organisations creates independent local records including website, location, classification and source references. Research history, personal access grants and report contents stay with the source. Archiving retains data and authorised historical access. Managers can revoke access while archived. Configuration changes do not call a research provider or send new data to third parties. Admin events record identifiers, copy scope and counts, excluding purpose, research content and contact details.

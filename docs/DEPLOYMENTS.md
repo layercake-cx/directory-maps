@@ -8,6 +8,20 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-28 — [Production] Research library
+
+Customers can upload a single Markdown file per methodology, research skill or report skill. Previous versions and existing study definitions remain available. New Markdown resources await edition configuration and execution support.
+
+- [x] Disposable database forward dry run, fixture tests and rollback rehearsal passed. The installed CLI 2.75 lacks raw SQL, its temporary login lacks schema privileges and the newer CLI timed out at Keychain. Using the documented staging fallback with embedded count, ownership and RLS checks.
+- [x] Applied only `20261228120000_benchmark_library.sql` on staging `beqejxneehilplrtpntn`. Embedded verification passed and repeat plan was current. Confirmed RLS on both tables and authenticated-only browser RPC access.
+- [x] 20 Node tests, staff and manager component flows, browser navigation and source preview with clean console, UI checks and build passed. Port 5173 was already occupied, so a separate isolated fixture served the changed components. Existing build warnings remain for duplicate nest and bundle size.
+- [x] [Vercel preview](https://directory-maps-git-feat-2026-12-28-resear-4188e8-layercake-apps.vercel.app/client/benchmarks) built successfully on PR #376.
+- [ ] Signed-in staging checks. Vercel redirected to sign-in and the CLI login had expired.
+- [x] Production authorised and applied on 28 December 2026 at 11:16 UTC to `gxixwdjfmegxcxfeflro`. The isolated CLI plan listed only `20261228120000_benchmark_library.sql`. Used the same documented fallback after repeating the local SQL rehearsal and 20 tests. Atomic integrity checks passed. History matched and the repeat plan was current. Both tables have RLS and deny direct authenticated reads. The library RPC denies anonymous calls and permits authenticated calls with customer author checks.
+- Automatic frontend verification follows the merge of [PR #376](https://github.com/layercake-cx/directory-maps/pull/376).
+
+Rollback by applying `supabase/migrations/_20261228120000_benchmark_library.rollback.sql` to revoke library access while retaining uploaded versions, then revert the PR to `f7be5ca`.
+
 ## 2026-12-27 — [Production] Benchmark configuration
 
 Customers can manage a research programme, choose each study's participants and copy configuration independently of private results. Existing selections are preserved. Refresh older browser sessions after release before saving an edition.

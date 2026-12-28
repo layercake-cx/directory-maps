@@ -4,6 +4,12 @@
 
 The first working increment ends with a saved benchmark population and a segment preview. It uses existing customer accounts and requires no provider calls. Subsequent increments freeze that population, execute research and release private reports. Names below describe proposed contracts. The repository contains no new schema or runtime changes from this design.
 
+## Research configuration · Component 2
+
+The upload library supersedes the earlier inline authoring proposal. Each customer owns `benchmark_resources` of five fixed kinds. Version rows in `benchmark_resource_versions` carry stable UUIDs, Markdown, name, description, filename, uploader and timestamp. Revision uploads lock the parent and check the latest UUID before assigning the next version. Archive is a resource flag. A future edition must pin a version UUID, never resolve a mutable latest version.
+
+The authenticated `benchmark_library` command checks the enabled customer and existing manager or assigned author permission through `benchmark_methods`. List and history return metadata only. Reads check version ownership. Both tables have RLS and no direct browser grants. The worker and edition preview continue to use `benchmark_definitions`. The original structured definitions API is retained for compatibility, with read-only presentation in the new UI. No resource upload creates a run. See `supabase/tests/benchmark_library.sql`.
+
 ## Research configuration · Component 1
 
 The implemented contract below supersedes the early population proposal. A customer owns each programme. An edition can represent a date, industry or cohort. Methodology and workflow selection belongs to the edition. The benchmark holds editable identity, purpose and location, language and currency preferences only. Existing rate, search and provider behaviour is unchanged.
