@@ -51,3 +51,13 @@ commit;
 begin;
 \ir ../migrations/_20261227183000_benchmark_configuration.rollback.sql
 rollback;
+begin;
+\ir ../migrations/20261228120000_benchmark_library.sql
+rollback;
+begin;
+\ir ../migrations/20261228120000_benchmark_library.sql
+commit;
+\ir benchmark_library.sql
+begin;
+\ir ../migrations/_20261228120000_benchmark_library.rollback.sql
+rollback;
