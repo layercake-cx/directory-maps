@@ -324,6 +324,11 @@ Use these event types and metadata fields as the baseline. When implementing, pr
 - **`map_publish_rolled_back`**
   - `meta`: `client_id`, `map_id`, `from_publication_id`, `to_publication_id`
 
+#### Benchmark resource library
+
+- `data_benchmark_resource_upload_*`, `data_benchmark_resource_archive_*` and `data_benchmark_resource_restore_*` record requested, completed and failed actions. Include kind, resource ID when available, new version ID and number on upload success and an error code on failure.
+- `data_benchmark_resource_viewed` and `data_benchmark_resource_downloaded` record kind, version ID and number. Never log file content, filename, name or description.
+
 #### Benchmark configuration
 
 - `data_benchmark_settings_completed`, `data_benchmark_archive_completed`, `data_benchmark_restore_completed` record the benchmark ID and record ID with the standard actor and customer fields.

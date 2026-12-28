@@ -8,6 +8,10 @@ This document describes how the **Directory Maps** frontend (the `src/` tree) is
 
 ---
 
+## Markdown research library
+
+The shared benchmark list mounts ResearchLibrary for authorised staff, customer managers and appointed authors. The browser decodes UTF-8 in strict mode, displays plain source in a read-only field and downloads a local Blob. No HTML rendering, remote references, scripts or model calls. The edition view retains its existing validation and execution components.
+
 ## Benchmark workspace
 
 The shared Benchmarks component at `/client/benchmarks` and `/admin/clients/:clientId/benchmarks` keeps Overview, Organisations, Editions and Settings as local tabs. The workspace link resets to the list. Edition changes use a discard prompt. Customer library and review inbox stay on the list. Edition validation and execution use saved editions. Archived views preserve historical access and revocation. See [benchmark design](DISCOVER_BENCHMARKS_DESIGN.md).

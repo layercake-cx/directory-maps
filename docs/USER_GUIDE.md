@@ -21,10 +21,12 @@ Benchmarks is available in production for opted-in customers. Use synthetic data
 
 Open **Benchmarks** and scroll to **Research library**. Staff and customer managers can author directly. In **Research authors**, a manager can grant an existing signed-in team member access to the library, including a third-party operator. Refresh the workspace after a grant changes. This permission covers the library alone.
 
-1. Choose **New skill**. Describe the task, select public search, public pages or a language model, then define named inputs and outputs. Set timeout (1–300 seconds), retries (0–3) and a maximum cost per attempt (1–100,000 pence). These are planning limits.
-2. Save a personal draft or choose **Publish skill** to make the version available in this workspace. Use **View or revise** on the latest published version to create a revision. Existing methodologies keep their original versions.
-3. Choose **New methodology**. For each step enter a dimension, question, evidence requirement and percentage weight. Select a published skill version and choose how to handle missing evidence. Steps can wait for earlier steps. Weights must total 100%. Publish when ready.
-4. Open a benchmark and save an edition draft with at least one included organisation. In **Validate edition**, choose a published methodology and validate. Check the edition revision, organisation total, segment counts and skill versions. Validation remembers the methodology selection. Reopen and validate again if someone changed the population.
+1. Choose **Upload resource**. Select **Methodology**, **Research skill**, **Individual report skill**, **Segment report skill** or **Global report skill**. Enter a name and optional description.
+2. Choose one self-contained UTF-8 `.md` file up to 256 KiB. For research skills include a heading such as `## Expected output` followed by the fields and collections you want returned. For example, specify a list of activities with name, audience and source URL. This check verifies that instructions are present. It does not validate a schema.
+3. Choose **Upload**. Authorised users in this customer workspace can see the version immediately. Select its name, choose **Version history** and use **Download Markdown** to work on the file externally. **Upload new version** preserves earlier files. **Archive** stops further uploads to that resource until **Restore**. Archived versions remain readable.
+4. **Previous definitions** shows existing structured skills, methodologies and your own drafts read-only. Existing published methodologies remain usable under **Editions → Validate edition**. New Markdown uploads are stored for future edition configuration. Selecting a sequence, assigning models and running the uploaded files are separate features.
+
+5. Open a benchmark and save an edition draft with at least one included organisation. In **Validate edition**, choose a published methodology and validate. Check the edition revision, organisation total, segment counts and skill versions. Validation remembers the methodology selection. Reopen and validate again if someone changed the population.
 
 Publishing here shares a definition with authorised workspace authors and managers. Validation leaves the edition editable. These actions make no external research calls, incur no provider charges and release no reports.
 
@@ -959,6 +961,7 @@ An archived item's pages show a banner and are read-only: you can look around an
 | Action | Where |
 |--------|--------|
 | Sign up / Sign in | `/signup`, `/login` |
+| Upload or download a skill | **Benchmarks → Research library** |
 | Create or review a benchmark | `/client/benchmarks` in an enabled workspace |
 | Open a private benchmark report | `/benchmark-reports` with an active grant |
 | View your maps | `/client` |
