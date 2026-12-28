@@ -15,7 +15,8 @@ Customers can upload a single Markdown file per methodology, research skill or r
 - [x] Disposable database forward dry run, fixture tests and rollback rehearsal passed. The installed CLI 2.75 lacks raw SQL, its temporary login lacks schema privileges and the newer CLI timed out at Keychain. Using the documented staging fallback with embedded count, ownership and RLS checks.
 - [x] Applied only `20261228120000_benchmark_library.sql` on staging `beqejxneehilplrtpntn`. Embedded verification passed and repeat plan was current. Confirmed RLS on both tables and authenticated-only browser RPC access.
 - [x] 20 Node tests, staff and manager component flows, browser navigation and source preview with clean console, UI checks and build passed. Port 5173 was already occupied, so a separate isolated fixture served the changed components. Existing build warnings remain for duplicate nest and bundle size.
-- [ ] Automatic preview and signed-in staging checks.
+- [x] [Vercel preview](https://directory-maps-git-feat-2026-12-28-resear-4188e8-layercake-apps.vercel.app/client/benchmarks) built successfully on PR #376.
+- [ ] Signed-in staging checks. Vercel redirected to sign-in and the CLI login had expired.
 - [ ] Production approval, migration and automatic frontend release.
 
 Rollback by applying `supabase/migrations/_20261228120000_benchmark_library.rollback.sql` to revoke library access while retaining uploaded versions, then revert the PR to `f7be5ca`.

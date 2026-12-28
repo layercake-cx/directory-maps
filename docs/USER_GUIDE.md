@@ -25,10 +25,9 @@ Open **Benchmarks** and scroll to **Research library**. Staff and customer manag
 2. Choose one self-contained UTF-8 `.md` file up to 256 KiB. For research skills include a heading such as `## Expected output` followed by the fields and collections you want returned. For example, specify a list of activities with name, audience and source URL. This check verifies that instructions are present. It does not validate a schema.
 3. Choose **Upload**. Authorised users in this customer workspace can see the version immediately. Select its name, choose **Version history** and use **Download Markdown** to work on the file externally. **Upload new version** preserves earlier files. **Archive** stops further uploads to that resource until **Restore**. Archived versions remain readable.
 4. **Previous definitions** shows existing structured skills, methodologies and your own drafts read-only. Existing published methodologies remain usable under **Editions → Validate edition**. New Markdown uploads are stored for future edition configuration. Selecting a sequence, assigning models and running the uploaded files are separate features.
-
 5. Open a benchmark and save an edition draft with at least one included organisation. In **Validate edition**, choose a published methodology and validate. Check the edition revision, organisation total, segment counts and skill versions. Validation remembers the methodology selection. Reopen and validate again if someone changed the population.
 
-Publishing here shares a definition with authorised workspace authors and managers. Validation leaves the edition editable. These actions make no external research calls, incur no provider charges and release no reports.
+Uploading shares the file with authorised workspace authors and managers. Validation leaves the edition editable. These actions make no external research calls, incur no provider charges and release no reports.
 
 ## Research execution
 
