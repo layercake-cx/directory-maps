@@ -8,6 +8,12 @@ This document describes how the **Directory Maps** frontend (the `src/` tree) is
 
 ---
 
+## Directory brand system
+
+Both manager portals use the same LookAndFeelPage and RequireManage guard. The active group follows the existing tab query parameter. BrandFields edits the palette and fonts. directoryBrand.js resolves stable palette IDs and font roles first, then page defaults and the optional footer match. The editor, save action and preview share a draft. Legacy values remain independent even if two colours match. New blank directories link the five starter colours and two fonts. The existing directory_branding_updated event carries changed top-level keys, never palette names or values.
+
+SitePreview uses sample content at two widths. Its header, body and footer buttons select sections in the editor. They are editor navigation only. Publishing and visitor event handling are unchanged.
+
 ## Markdown research library
 
 The shared benchmark list mounts ResearchLibrary for authorised staff, customer managers and appointed authors. The browser decodes UTF-8 in strict mode, displays plain source in a read-only field and downloads a local Blob. No HTML rendering, remote references, scripts or model calls. The edition view retains its existing validation and execution components.

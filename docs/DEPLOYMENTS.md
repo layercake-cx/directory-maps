@@ -8,6 +8,16 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-28 — [Staging] Directory brand system (local only)
+
+Directory managers can name colours and choose fonts once, then link site styles and page areas to them. Existing custom values stay independent. The editor saves ordinary colour, font and logo values alongside the links so the published site and system emails keep working.
+
+- [x] Local build, UI checks, brand tests and Chrome sample editor checks.
+- [ ] Vercel preview and signed-in staging checks for both portals, including real uploads, save, reload, publish and system email rendering.
+- [ ] Production verification after merge.
+
+Rollback by reverting the frontend change to `c790cd3`. No database or function rollback is needed. The previous editor reads the resolved settings but saving there can discard brand links. Back up the directory theme before editing on the previous version.
+
 ## 2026-12-28 — [Production] Research library
 
 Customers can upload a single Markdown file per methodology, research skill or report skill. Previous versions and existing study definitions remain available. New Markdown resources await edition configuration and execution support.
