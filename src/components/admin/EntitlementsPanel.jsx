@@ -1,3 +1,4 @@
+import { accessError, usageLabel } from "./accessUsage.js";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, Callout, DataTable, Dialog, Field, Pill, Section, Select, Skeleton, TextInput } from "../ui/index.js";
@@ -18,7 +19,7 @@ const base = (data, plan, f) => planValue(f, plan, defaultRow(data, plan, f));
 const valueFor = (data, plan, f) => effective(f, base(data, plan, f), exception(data, f));
 const grant = (data, flag) => data.grants.find(o => o.flag_key === flag.key);
 
-function EditAccess({ data, edit, onClose, onSave }) {
+function EditAccess({ data, usageCounts, edit, onClose, onSave }) {
   const { feature, plan, flag, row } = edit;
   const assignment = !feature && !flag;
   const numeric = feature?.entitlement_type === "volume";
@@ -41,7 +42,11 @@ function EditAccess({ data, edit, onClose, onSave }) {
       const result = {};
       for (const customer of customers) {
         if (!active) return;
-        result[customer.id] = await usage(customer.id);
+        const counts = await usage(customer.id);
+        if (counts[feature.key] == null || (feature.key === "seats" && counts.pending == null)) {
+          throw new Error("Usage unavailable");
+        }
+        result[customer.id] = counts;
       }
       if (active) setCounts(result);
     }
@@ -52,16 +57,16 @@ function EditAccess({ data, edit, onClose, onSave }) {
   const next = assignment && data.plans.find(p => p.key === value);
   const overLimit = assignment && data.features.filter(f => {
     const after = valueFor(data, next, f);
-    return typeof after === "number" && after < data.used[f.key];
+    return typeof after === "number" && after < usageCounts?.[f.key];
   });
-  const used = numeric && !plan ? data.used[feature.key] : undefined;
+  const used = numeric && !plan ? usageCounts?.[feature.key] : undefined;
   const assigned = data.plans.find(p => p.key === data.clients[0]?.plan_key);
   const proposed = value !== undefined ? value : plan ? flag.default_enabled
     : flag ? betaValue(data, assigned, flag) : base(data, assigned, feature);
   async function save() {
     setBusy(true);
     try { await onSave(value); }
-    catch (e) { setError(e.message); setBusy(false); }
+    catch (e) { setError(e?.message?.trim() || "Could not save settings. Please retry."); setBusy(false); }
   }
   return <Dialog title={title} onClose={() => !busy && onClose()} footer={<>
     <Button disabled={busy} onClick={onClose}>Cancel</Button>
@@ -115,17 +120,21 @@ export default function EntitlementsPanel({ clientId, onChange }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [edit, setEdit] = useState(null);
+  const [used, setUsed] = useState(null);
   const [revision, setRevision] = useState(0);
-  const refresh = () => { setData(null); setError(""); setRevision(n => n + 1); };
+  const refresh = () => { setData(null); setUsed(null); setError(""); setRevision(n => n + 1); };
   useEffect(() => {
     let active = true;
+    if (clientId) {
+      usage(clientId).then(result => { if (active) setUsed(result); });
+    }
     loadAccess(clientId).then(result => { if (active) setData(result); })
-      .catch(e => { if (active) setError(e.message); });
+      .catch(e => { if (active) setError(accessError(e)); });
     return () => { active = false; };
   }, [clientId, revision]);
   if (error) return <Callout tone="danger">{error} <Button onClick={refresh}>Retry</Button></Callout>;
   if (!data) return <Skeleton variant="form" label="Loading entitlements" />;
-  const { plans, clients, features, flags, used, resolved } = data;
+  const { plans, clients, features, flags, resolved } = data;
   const selected = clientId && plans.find(p => p.key === clients[0].plan_key);
 
   async function save(value) {
@@ -161,10 +170,9 @@ export default function EntitlementsPanel({ clientId, onChange }) {
         return <><strong>{display(actual)}</strong>
           {actual === true && gated && f.key === "directory_pages" && <div>Generation blocked by beta setting</div>}
           {actual === true && gated && f.key === "custom_domain" && <div>Domains hidden in portal</div>}
-          {typeof actual === "number" && used[f.key] > actual && <div>Over limit</div>}{rpc !== actual && <div>Portal reports {display(rpc)}</div>}</>;
+          {typeof actual === "number" && used?.[f.key] > actual && <div>Over limit</div>}{rpc !== actual && <div>Portal reports {display(rpc)}</div>}</>;
       } },
-      { key: "used", label: "Used", render: f => used[f.key] == null ? "—" :
-        display(used[f.key]) + (f.key === "seats" && used.pending ? " + " + used.pending + " pending" : "") },
+      { key: "used", label: "Used", render: f => usageLabel(used, f.key) },
       { key: "edit", label: "", render: f => <Button size="sm" aria-label={"Edit " + name(f)} onClick={() => setEdit({ feature: f, row: exception(data, f) })}>Edit</Button> },
     ] : plans.map(plan => ({
       key: plan.key, label: plan.name, render: f => {
@@ -184,6 +192,9 @@ export default function EntitlementsPanel({ clientId, onChange }) {
       </>}</>}>
       {!selected && plans.map(p => <Pill key={p.key}>{p.name} · {clients.filter(c => c.plan_key === p.key).length} customers</Pill>)}
     </Section>
+    {selected && used && Object.values(used).includes(null) && (
+      <Callout tone="warn">Some usage counts are unavailable. Refresh to retry. Plan and beta settings are still available.</Callout>
+    )}
     {groups.map(([title, keys]) => <Section key={title} title={title} flush>
       <DataTable caption={title} columns={columns} rows={keys.map(key => features.find(f => f.key === key)).filter(Boolean)} />
     </Section>)}
@@ -210,6 +221,6 @@ export default function EntitlementsPanel({ clientId, onChange }) {
         { key: "edit", label: "", render: f => <Button size="sm" aria-label={"Edit beta " + f.key} onClick={() => setEdit({ flag: f, row: grant(data, f) })}>Edit</Button> },
       ]} />
     </Section>}
-    {edit && <EditAccess data={data} edit={edit} onClose={() => setEdit(null)} onSave={save} />}
+    {edit && <EditAccess data={data} usageCounts={used} edit={edit} onClose={() => setEdit(null)} onSave={save} />}
   </>;
 }
