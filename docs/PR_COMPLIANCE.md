@@ -1,14 +1,15 @@
 # Pull request compliance
 
-[AGENTS.md](../AGENTS.md) defines the repository rules for all contributors and coding agents. Use the [PR template](../.github/pull_request_template.md) for every PR, including documentation changes. Replace the comments with a summary, reason, verification steps and results. Keep all nine checklist labels. Mark each row `[x]` after reviewing it and replace the placeholder with evidence or a specific explanation.
+[AGENTS.md](../AGENTS.md) defines the repository rules for all contributors and coding agents. Use the [PR template](../.github/pull_request_template.md) for every PR, including documentation changes. Replace the comments with a summary, reason, verification steps and results. Keep all ten checklist labels. Mark each row `[x]` after reviewing it and replace the placeholder with evidence or a specific explanation.
 
 ## Examples
 
 - [x] Features — Updated the feature maturity table in docs/FEATURES.md.
+- [x] Pip knowledge — Updated directory-branding.json and verified the logo and palette links in both portals.
 - [x] Privacy — N/A — Only the layout changed. The same data goes to the same services.
 - [x] Tests — Verified the admin and customer links return to the list and preserve edits on Stay.
 
-These are examples of individual rows. A completed PR needs all nine. Do not paste credentials, personal data, private scores or customer evidence into GitHub.
+These are examples of individual rows. A completed PR needs all ten. Do not paste credentials, personal data, private scores or customer evidence into GitHub.
 
 ## How the check works
 
@@ -18,6 +19,7 @@ The [GitHub workflow](../.github/workflows/pr-compliance.yml) runs on opening, e
 |---|---|
 | Features | Update `docs/FEATURES.md` when features or maturity change. |
 | User guide | Update `docs/USER_GUIDE.md` for changed behaviour, including the quick reference. |
+| Pip knowledge | Update `src/knowledge/pip/*.json` with the user guide for every user-facing change. Identify changed topics and how their links were checked. For work with no user-facing effect give a specific N/A reason. |
 | Architecture | Update the relevant architecture, design or operations document. For this check use an architecture or design file under `docs/`, a document under `docs/design/`, the database migration guide or this compliance guide. |
 | Privacy | Update `docs/DATA_AND_PRIVACY.md` for changed services, data flows, retention or processing. |
 | Deployment | Record functional changes, fixes and configuration in `docs/DEPLOYMENTS.md`. Include the verification state and rollback. Only claim results you observed. |
@@ -27,6 +29,8 @@ The [GitHub workflow](../.github/workflows/pr-compliance.yml) runs on opening, e
 | Tests | Identify changed tests and outcomes. If existing tests or manual verification cover the change, begin with `Verified` and describe the checks and results. |
 
 **Failures** include incomplete or duplicated rows, unsupported documentation claims, a missing deployment entry or missing test evidence for functional changes. Changes to application code, public assets, scripts, workflows, Supabase and root application configuration count as functional. Documentation and test-only changes still require the checklist. SQL migrations require database and security evidence. A new `YYYYMMDDHHMMSS_name.sql` requires a new `_YYYYMMDDHHMMSS_name.rollback.sql` containing SQL. Authentication and permission paths also require security evidence.
+
+**Pip knowledge enforcement** requires evidence and an added or modified knowledge file for UI paths (pages, components, App.jsx, public assets or index.html), navigation changes, functional work accompanied by guide updates and edits to knowledge files. An empty file, malformed JSON, a deletion alone or only changing tests does not qualify. Keep the remaining catalogue current when retiring features. Topic arrays must have unique IDs, question text, a reply, terms and links. Reviewers must check relevance, actual wiring and user-visible changes outside those path rules, including backend changes.
 
 **Warnings** flag N/A responses for paths likely to affect the feature inventory, guide, architecture, privacy, security or events. Resolve each warning in review. File names cannot establish whether the explanation is true, a rollback is safe or a test exercises the right behaviour. Run relevant SQL, Deno, browser and provider checks separately. Report any checks that could not run.
 

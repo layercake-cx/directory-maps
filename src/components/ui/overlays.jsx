@@ -341,6 +341,8 @@ export function useUnsavedGuard(dirty) {
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin) return;
+      // Look & feel keeps one draft across tabs, including Pip links within this editor.
+      if (a.dataset.pipTab && url.pathname === window.location.pathname && url.pathname.endsWith("/look-and-feel")) return;
       // Some section links reset the open editor even at the same URL.
       if (!a.hasAttribute("data-reset-view") && url.pathname === window.location.pathname && url.search === window.location.search) return;
       e.preventDefault();

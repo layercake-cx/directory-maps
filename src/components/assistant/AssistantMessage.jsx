@@ -35,7 +35,7 @@ export default function AssistantMessage({ message, params, base, onRetry, onNav
           <div className="pip-sources">
             <span className="setting-row-desc">Sources:</span>
             {message.sources.map((s) => (
-              <Link key={s.to + s.label} to={resolveLink(s.to, message.params || params, message.base || base)} onClick={onNavigate}>{s.label}</Link>
+              <Link key={s.to + s.label} to={resolveLink(s.to, message.params || params, message.base || base)} data-pip-tab={message.topicId && s.to.includes("look-and-feel?tab=") ? "true" : undefined} onClick={onNavigate}>{s.label}</Link>
             ))}
           </div>
         ) : null}

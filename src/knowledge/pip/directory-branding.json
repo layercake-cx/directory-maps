@@ -1,0 +1,120 @@
+[
+  {
+    "id": "brand-overview",
+    "text": "What’s the difference between Brand, Site styles and Page areas?",
+    "terms": ["look and feel", "branding", "brand", "appearance", "page areas", "site styles", "directory design", "design my directory", "change the look", "style my directory", "customise my directory", "customize my directory"],
+    "reply": "Open Experience → Look & feel. Brand holds your logos, named colours and fonts. Site styles assigns them to elements such as buttons and headings. Page areas lets you adjust the header, hero, listings, Ask AI and footer. Themes saves or applies a whole look.",
+    "links": ["identity", "colours", "header", "theme"]
+  },
+  {
+    "id": "brand-preview",
+    "text": "How do I see changes before publishing?",
+    "terms": ["preview", "before publishing", "see changes", "mobile view", "desktop view", "on my phone", "test the design"],
+    "reply": "In Experience → Look & feel, switch the sample preview between Desktop and Mobile and choose Homepage, Entry page or Content page. Select the header, body or footer to open its controls. The preview includes unsaved edits. Save keeps the draft and Publishing updates the live site.",
+    "links": ["identity", "publishing"]
+  },
+  {
+    "id": "brand-publish",
+    "text": "Why haven’t my design changes gone live?",
+    "terms": ["gone live", "go live", "live site", "publish my changes", "publish my design", "publish my look and feel", "save changes", "save my changes", "unpublished", "publish branding", "publish my branding", "design not showing", "not live"],
+    "reply": "Check the preview in Experience → Look & feel, then select Save. Saving alone leaves the public directory unchanged. Open Settings → Publishing to review and publish the saved design. I can’t check your publication status or publish for you.",
+    "links": ["identity", "publishing"]
+  },
+  {
+    "id": "brand-contrast",
+    "text": "Are my colours accessible?",
+    "terms": ["contrast", "accessible", "accessibility", "wcag", "readable", "hard to read", "readability"],
+    "reply": "In Look & feel → Site styles → Colours, check the readability badges for text against its background. Aim for AA or better for normal text. Check header and footer text in Page areas too. These warnings don’t block saving and aren’t a full accessibility audit.",
+    "links": ["colours", "header", "footer"]
+  },
+  {
+    "id": "brand-logo-size",
+    "text": "How do I resize my header logo?",
+    "terms": ["logo height", "logo size", "resize", "bigger", "smaller", "larger", "too big", "too small", "logo only", "logo and site name", "hide logo", "show logo", "logo in the header", "size of my logo", "size of the logo"],
+    "requires": ["logo"],
+    "reply": "Open Look & feel → Page areas → Header. Header shows lets you display the logo, the site name or both. Set Logo height between 24 and 240 px. Width follows automatically. Upload the image itself in Brand → Logo & identity.",
+    "links": ["header", "identity"]
+  },
+  {
+    "id": "brand-identity",
+    "text": "What logo file works best?",
+    "terms": ["logo", "logos", "favicon", "fav icon", "browser icon", "browser tab", "site name", "site title", "tab icon", "browser logo", "wordmark"],
+    "reply": "Open Look & feel → Brand → Logo & identity to set the site name, primary logo, optional reversed logo for dark headers and square favicon. Use PNG, JPG or WebP up to 2 MB each. SVG isn’t accepted. For a transparent logo, try PNG.",
+    "detail": "Choose the logo version and height in Page areas → Header. The selected logo also appears in directory system emails.",
+    "links": ["identity", "header"]
+  },
+  {
+    "id": "brand-ai",
+    "text": "How do I style the Ask AI button?",
+    "terms": ["ask ai", "ai sidebar", "ai button", "ai launcher", "chat bubble", "chatbot"],
+    "requires": ["style", "colour", "colours", "button", "launcher", "appearance", "look", "bubble", "sidebar", "background", "hide"],
+    "reply": "Look & feel → Page areas → Ask AI controls the visitor assistant’s colours and floating button. Automatic colours follow the site palette. Choose a named colour or a custom value for individual parts, or use Reset Ask AI colours. If the controls are unavailable, enable Ask AI in Search & Discovery first.",
+    "links": ["askai", "search"]
+  },
+  {
+    "id": "brand-footer",
+    "text": "How can I match the footer to the header?",
+    "terms": ["footer", "bottom bar", "bottom of the page"],
+    "reply": "Go to Look & feel → Page areas → Footer. Match header keeps the background in sync with the header. Turn it off for an independent background. Text, links and hover colours are separate. Choose a named colour to follow the palette or Custom for a fixed value or gradient.",
+    "links": ["footer", "header", "palette"]
+  },
+  {
+    "id": "brand-hero",
+    "text": "Where can I change the banner image?",
+    "terms": ["hero", "banner", "cover photo", "cover image", "header image", "background image"],
+    "reply": "In Look & feel → Page areas → Hero banner, upload a wide PNG, JPG or WebP up to 5 MB. Adjust the banner height and preview the image behind the header. Check that the site name and navigation remain readable.",
+    "links": ["hero", "header"]
+  },
+  {
+    "id": "brand-header",
+    "text": "Why didn’t my header change with my brand colour?",
+    "terms": ["header", "navigation colour", "navigation links", "menu background", "navigation text", "top bar", "menu colour", "navigation bar"],
+    "reply": "Open Look & feel → Page areas → Header. Check the source above Background or Text colour. A Custom value stays fixed when the palette changes. Select a named brand colour to follow it, or Site default to follow the site style. Use Custom for a gradient.",
+    "detail": "Header also controls the logo version, height and whether the site name appears. Save, then publish when ready.",
+    "links": ["header", "palette", "colours"]
+  },
+  {
+    "id": "brand-type",
+    "text": "How do I change the size of headings?",
+    "terms": ["typography", "font size", "text size", "size of headings", "heading size", "larger text", "bigger text", "smaller text", "heading 1", "h1", "h2", "h3", "text bigger", "font bigger", "font smaller", "size of my text", "size of my headings"],
+    "reply": "Open Look & feel → Site styles → Typography. Assign a brand font or choose Custom for an independent font. Body size uses pixels and headings 1–3 use rem. Check the samples and mobile preview before saving.",
+    "links": ["typography", "fonts"]
+  },
+  {
+    "id": "brand-fonts",
+    "text": "Where can I change my fonts?",
+    "terms": ["font", "fonts", "typeface", "typefaces", "lettering"],
+    "reply": "Choose heading and body fonts in Look & feel → Brand → Fonts. Then open Site styles → Typography to assign them. If an existing heading stays the same, check for a Custom source and select the brand font or Reset to default to reconnect it.",
+    "links": ["fonts", "typography"]
+  },
+  {
+    "id": "brand-listings",
+    "text": "How do I switch listings to cards?",
+    "terms": ["listing layout", "listings layout", "cards", "card layout", "card colour", "card stripe", "list view", "listing cards", "card view", "listing style", "listing grid", "card button", "card summary"],
+    "reply": "In Look & feel → Page areas → Listings choose List or Cards for the homepage. Cards can show a summary and custom button text. Colour cards by uses category colours for the stripe and badge, with Primary as the fallback. Site styles → Colours controls the card background.",
+    "links": ["listings", "colours"]
+  },
+  {
+    "id": "brand-theme",
+    "text": "Can I reuse a theme in another directory?",
+    "terms": ["theme", "themes", "preset", "presets", "reuse my brand", "copy branding", "brand across directories", "branding across directories", "branding across multiple directories", "share my brand"],
+    "reply": "In Look & feel → Themes, use Save current as theme to copy a design to your organisation’s library. Applying a theme replaces colours, fonts and header and footer styling in the draft. Saved themes can also bring images. Built-in themes retain your logo and banner.",
+    "detail": "Review the preview before saving. Each directory keeps its own copy. Later edits won’t update other directories.",
+    "links": ["theme"]
+  },
+  {
+    "id": "brand-styles",
+    "text": "Where do I set button and link colours?",
+    "terms": ["button", "buttons", "link colour", "link colours", "hover", "page background", "background colour", "background", "text colour", "badge", "badges", "borders", "surfaces", "panels", "site colours", "dividers"],
+    "reply": "Open Look & feel → Site styles → Colours. Links and buttons share the primary colour. You can also set hover, backgrounds, surfaces, borders, text and badges. Choose a palette name to stay linked or Custom to edit just that setting.",
+    "links": ["colours", "palette"]
+  },
+  {
+    "id": "brand-palette",
+    "text": "How do I change my brand colours?",
+    "terms": ["palette", "colour", "colour scheme", "colours", "swatch", "swatches", "hex", "linked styles", "custom colour", "unlink a colour", "reset to default", "primary colour", "accent colour"],
+    "reply": "Open Experience → Look & feel → Brand → Colour palette. Add or rename a colour and enter a six-digit hex value. Each swatch lists its directly linked styles.",
+    "detail": "In Site styles or Page areas, select that name above a setting. Existing custom values stay independent until you link them. Changing a swatch updates every linked use. Save, then publish to update the live directory.",
+    "links": ["palette", "colours"]
+  }
+]

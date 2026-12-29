@@ -1,10 +1,10 @@
 {
   "_about": "Canned content for the Ask Pip UI preview. No network calls. Route patterns match react-router paths in src/App.jsx under both /client and /admin/clients/:clientId. Replies must stay generic: no invented figures. Every source.to must resolve to a real route; ':directoryId' etc. are filled from the current route.",
   "assistantName": "Pip",
-  "previewNotice": "Preview: replies are examples while we build this. No data leaves your browser.",
-  "fallbackReply": "I'm still being built, so I can't answer that yet. In this preview I can show you how answers will look: try one of the suggested questions.",
-  "disclaimer": "Pip can be wrong. It uses this directory's settings and Layercake guides, and never publishes or emails for you.",
-  "thinkingLabels": ["Looking at this page", "Checking your settings", "Reading the guide"],
+  "previewNotice": "Try asking about directory branding. Other topics still use example answers.",
+  "fallbackReply": "I couldn’t match that question. Try a suggested question, or ask about a directory topic such as changing your logo, linking colours or choosing fonts.",
+  "disclaimer": "Pip gives general guidance. It can’t inspect your settings, make changes or publish.",
+  "thinkingLabels": ["Looking at this page", "Finding guidance", "Reading the guide"],
   "routeGroups": [
     {
       "id": "home",
@@ -119,26 +119,7 @@
       "match": ["directories/:directoryId/look-and-feel", "directories/:directoryId/entry-pages"],
       "pageLabel": "Look & feel",
       "welcome": "What can I help with on the design of {directory}?",
-      "prompts": [
-        {
-          "id": "de-contrast",
-          "text": "Are my colours accessible?",
-          "reply": ["Each colour field shows a contrast badge. Aim for AA on body text and buttons; the badge tells you when a colour only works for large text."],
-          "sources": [{ "label": "Look & feel", "to": "directories/:directoryId/look-and-feel" }]
-        },
-        {
-          "id": "de-logo",
-          "text": "What logo file works best?",
-          "reply": ["A transparent PNG or SVG, wide rather than tall, with some padding. Check it on both the header and the footer backgrounds."],
-          "sources": [{ "label": "Look & feel", "to": "directories/:directoryId/look-and-feel" }]
-        },
-        {
-          "id": "de-preview",
-          "text": "How do I see changes before publishing?",
-          "reply": ["Use the preview on this page. Changes are saved as unpublished until you publish from Publishing."],
-          "sources": [{ "label": "Publishing", "to": "directories/:directoryId/publishing" }]
-        }
-      ]
+      "prompts": []
     },
     {
       "id": "directory-publishing",

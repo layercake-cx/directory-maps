@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { check, labels } from "./pr-compliance.mjs";
+import { check, labels, validKnowledge } from "./pr-compliance.mjs";
 
 const template = readFileSync(
   new URL("../.github/pull_request_template.md", import.meta.url),
@@ -63,7 +63,8 @@ test("functional changes need the log and test evidence, including deletions", (
   const result = check(body(), change);
   assert.ok(result.errors.some((e) => e.startsWith("Deployment")));
   assert.ok(result.errors.some((e) => e.startsWith("Tests")));
-  const verified = check(body(evidence), [...change, ...files(log)]);
+  const verified = check(body({ ...evidence, "Pip knowledge": "Removed obsolete steps" }),
+    [...change, ...files(log, "src/knowledge/pip/legacy.json")]);
   assert.deepEqual(verified.errors, []);
   assert.ok(verified.flags.some((e) => e.startsWith("User guide")));
   assert.ok(verified.flags.some((e) => e.startsWith("Events")));
@@ -249,5 +250,35 @@ test("UI scanner distinguishes text symbols from emoji on Linux and macOS", (t) 
       (e) =>
         e.status === 1 && e.stdout.toString().includes("FAIL  emoji in UI"),
     );
+  }
+});
+
+test("Pip evidence and a real knowledge update are both required for user-facing changes", () => {
+  const file = "src/knowledge/pip/directory-branding.json";
+  const pr = body({ ...evidence, "Pip knowledge": "Updated the header topic" });
+  for (const paths of [
+    ["src/components/Editor.jsx"], ["src/config/navConfig.js"],
+    ["src/lib/settings.js", "docs/USER_GUIDE.md"],
+  ]) {
+    const changes = files(log, ...paths);
+    const pipErrors = (text, extra) => check(text, [...changes, ...extra]).errors.filter(e => e.startsWith("Pip knowledge"));
+    assert.ok(pipErrors(body(evidence), files(file)).length);
+    assert.ok(pipErrors(pr, []).length);
+    assert.ok(pipErrors(pr, files("src/components/assistant/productHelp.test.js")).length);
+    assert.ok(pipErrors(pr, [{ file, status: "D" }]).length);
+    assert.ok(pipErrors(pr, [{ file, status: "M", nonempty: false }]).length);
+    assert.deepEqual(pipErrors(pr, files(file)), []);
+  }
+  assert.deepEqual(check(body(evidence), files(log, "scripts/internal.mjs")).errors, []);
+  assert.ok(check(pr, files("docs/README.md")).errors.length);
+});
+
+test("Pip knowledge files need unique, usable topics", () => {
+  const actual = readFileSync(new URL("../src/knowledge/pip/directory-branding.json", import.meta.url), "utf8");
+  assert.equal(validKnowledge(actual), true);
+  const [topic] = JSON.parse(actual);
+  for (const content of ["", "[]", "{}", "[null]", JSON.stringify([topic, topic]),
+    ...["terms", "links", "text", "reply", "id"].map(key => JSON.stringify([{ ...topic, [key]: " " }]))]) {
+    assert.equal(validKnowledge(content), false);
   }
 });
