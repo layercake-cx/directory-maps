@@ -8,7 +8,7 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
-## 2026-12-29 — [Staging] Platform plans and beta inheritance
+## 2026-12-29 — [Production] Platform plans and beta inheritance
 
 The platform sliders icon opens **Plans & Entitlements**. A plan can allow or deny a beta or follow the platform default. Staff keep exceptions in **Plan & entitlements** for each customer. Existing grants and denials still win. No plan defaults were seeded. The customer portal has no plan navigation.
 
@@ -17,7 +17,10 @@ The platform sliders icon opens **Plans & Entitlements**. A plan can allow or de
 - [x] Staging functions active with JWT verification retained: `generate_directory_site` v90, `generate_directory_pages` v16, `manage_client_domain` v16. No page templates or live content changed.
 - [x] 32 Node and 90 Deno tests, build, UI checks, isolated Chrome admin edits with simulated writes, and all six published staging maps rendered locally.
 - [x] [PR #380](https://github.com/layercake-cx/directory-maps/pull/380) passed compliance and both Vercel builds at `eff3ac1`. The [platform preview](https://directory-maps-git-feat-2026-12-29-platfo-58c685-layercake-apps.vercel.app/admin/plans) redirects to Vercel sign-in.
-- [ ] Signed-in staging review and production approval. Apply the migrations and deploy the three functions to production before merging. After merge verify Vercel, the platform strip, public maps and UK Associations.
+- [x] Production approved and applied by 11:15 UTC on 29 December 2026. Both migrations passed separate transaction and rollback rehearsals, CLI dry runs and integrity checks. The guard blocked non-admin reassignment on a temporary fixture. All 72 beta decisions and all 12 plan assignments matched the baseline. No plan beta rows seeded.
+- [x] Unchanged production counts after both applies: 12 customers, 20 contacts, 19 maps, 678 listings, 10 directories, 1,015 entries, 4 plans, 21 plan values, 13 commercial overrides, 6 flags and 28 flag overrides. RLS enabled, zero checked orphans. Publication IDs unchanged for the eight active published maps and UK Associations.
+- [x] Production `gxixwdjfmegxcxfeflro` active with JWT verification retained. TypeScript matched staging for `generate_directory_site` v78, `generate_directory_pages` v13 and `manage_client_domain` v15. Previous production versions were v77, v12 and v14 respectively.
+- [ ] Signed-in preview edits were simulated locally. Verify live navigation, Vercel and public routes after merge.
 
 Rollback the frontend to `826f1f1` via PR, restore the three functions from that commit (staging v89/v15/v15 respectively) and run `_20261229111500_plan_beta_access.rollback.sql` to revert the readers while retaining settings. Keep the assignment guard unless equivalent protection replaces it before running `_20261229113000_protect_plan_assignment.rollback.sql`.
 
