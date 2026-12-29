@@ -91,6 +91,7 @@ export const CLIENT_RAIL = [
 
 export const PLATFORM_RAIL = [
   { id: "customers", label: "Customers", icon: "building", route: "/admin/clients" },
+  { id: "plans", label: "Plans & Entitlements", icon: "sliders", route: "/admin/plans" },
   { id: "all-maps", label: "All maps", icon: "map", route: "/admin/maps" },
   { id: "all-directories", label: "All directories", icon: "book", route: "/admin/directories" },
   { id: "admin-users", label: "Admin users", icon: "user-cog", route: "/admin/users" },

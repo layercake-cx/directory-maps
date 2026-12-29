@@ -4,7 +4,7 @@ import { Button, Callout, DataTable, Dialog, Field, Pill, Section, Select, Skele
 import { supabase } from "../../lib/supabase";
 import { recordAdminEvent } from "../../lib/adminEvents.js";
 import { affected, loadAccess, saveAccess, usage } from "./accessData.js";
-import { display, effective, field, labels, limitValid, planValue, rollout } from "./accessModel.js";
+import { betaInheritors, betaValue, planBetaRow, display, effective, field, labels, limitValid, planValue, rollout } from "./accessModel.js";
 
 const groups = [
   ["Maps and listings", ["max_maps", "data_rows", "directory_pages", "custom_domain"]],
@@ -22,7 +22,7 @@ function EditAccess({ data, edit, onClose, onSave }) {
   const { feature, plan, flag, row } = edit;
   const assignment = !feature && !flag;
   const numeric = feature?.entitlement_type === "volume";
-  const current = assignment ? data.clients[0].plan_key : plan ? base(data, plan, feature)
+  const current = assignment ? data.clients[0].plan_key : plan && !flag ? base(data, plan, feature)
     : row?.[flag ? "enabled" : field(feature)];
   const [mode, setMode] = useState(typeof current === "number" ? "finite" : String(current));
   const [limit, setLimit] = useState(typeof current === "number" ? String(current) : "");
@@ -31,7 +31,7 @@ function EditAccess({ data, edit, onClose, onSave }) {
   const value = assignment ? mode : mode === "finite" ? Number(limit)
     : mode === "undefined" ? undefined : mode === "null" ? null : mode === "true";
   const invalid = mode === "finite" && !limitValid(limit);
-  const customers = plan && affected(data, plan, feature);
+  const customers = plan && (flag ? betaInheritors(data, plan, flag) : affected(data, plan, feature));
   const [counts, setCounts] = useState(null);
   const [usageError, setUsageError] = useState(false);
   useEffect(() => {
@@ -55,8 +55,9 @@ function EditAccess({ data, edit, onClose, onSave }) {
     return typeof after === "number" && after < data.used[f.key];
   });
   const used = numeric && !plan ? data.used[feature.key] : undefined;
-  const proposed = !assignment && !plan && value === undefined ?
-    (flag ? flag.default_enabled : base(data, data.plans.find(p => p.key === data.clients[0].plan_key), feature)) : value;
+  const assigned = data.plans.find(p => p.key === data.clients[0]?.plan_key);
+  const proposed = value !== undefined ? value : plan ? flag.default_enabled
+    : flag ? betaValue(data, assigned, flag) : base(data, assigned, feature);
   async function save() {
     setBusy(true);
     try { await onSave(value); }
@@ -70,7 +71,7 @@ function EditAccess({ data, edit, onClose, onSave }) {
     <Field label={assignment ? "Plan" : plan ? plan.name + " default" : "Customer override"}>
       <Select value={mode} disabled={busy} onChange={e => setMode(e.target.value)}>
         {assignment ? data.plans.map(p => <option key={p.key} value={p.key}>{p.name}</option>) : <>
-          {!plan && <option value="undefined">Inherit {flag ? "platform" : "plan"} default</option>}
+          {(!plan || flag) && <option value="undefined">Inherit {plan ? "platform" : "plan"} default</option>}
           {numeric ? <><option value="finite">Set limit</option><option value="null">Unlimited</option></>
             : <><option value="true">Allow</option><option value="false">Deny</option></>}
         </>}
@@ -80,12 +81,17 @@ function EditAccess({ data, edit, onClose, onSave }) {
       <TextInput type="number" min="0" step="1" value={limit} disabled={busy} onChange={e => setLimit(e.target.value)} />
     </Field>}
     {assignment ? <>
-      <p>Customer overrides and beta settings stay in place. New commercial values are shown below.</p>
+      <p>Customer overrides stay in place. Review inherited features, limits and beta settings below.</p>
       {overLimit.length > 0 && <Callout tone="warn">Usage exceeds the proposed limit for {overLimit.map(name).join(", ")}. New additions may be blocked.</Callout>}
       <DataTable caption="Plan change preview" rows={data.features} columns={[
         { key: "name", label: "Feature", render: name },
         { key: "before", label: "Now", render: f => display(valueFor(data, data.plans.find(p => p.key === current), f)) },
         { key: "after", label: "After", render: f => display(valueFor(data, next, f)) },
+      ]} />
+      <DataTable caption="Beta change preview" rows={data.flags} getRowId={f => f.key} columns={[
+        { key: "key", label: "Beta access", render: f => rollout[f.key]?.[0] || f.key },
+        { key: "before", label: "Now", render: f => display(betaValue(data, assigned, f, data.clients[0].id)) },
+        { key: "after", label: "After", render: f => display(betaValue(data, next, f, data.clients[0].id)) },
       ]} />
     </> : <>
       {!invalid && <p>{plan ? "Plan default" : "New setting"} · {display(proposed)}</p>}
@@ -126,12 +132,15 @@ export default function EntitlementsPanel({ clientId, onChange }) {
     const { feature, plan, flag } = edit;
     const { data: session } = await supabase.auth.getSession();
     const meta = { actor_user_id: session.session?.user.id, actor_contact_id: null, actor_role: "admin", actor_admin_scope: "platform_admin" };
-    const type = flag ? "ops_feature_flag_changed" : plan ? "entitlements_plan_default_updated"
+    const type = flag ? (plan ? "entitlements_plan_beta_updated" : "ops_feature_flag_changed") : plan ? "entitlements_plan_default_updated"
       : !feature ? "entitlements_plan_changed" : value === undefined ? "entitlements_override_cleared" : "entitlements_override_set";
     if (flag) Object.assign(meta, { flag: flag.key, enabled: value ?? null, inherited: value === undefined });
     else if (!feature) Object.assign(meta, { from_plan_key: selected.key, to_plan_key: value });
     else Object.assign(meta, { feature_key: feature.key, entitlement_type: feature.entitlement_type, [field(feature)]: value });
-    if (plan) Object.assign(meta, { plan_key: plan.key, previous: base(data, plan, feature), affected_count: affected(data, plan, feature).length });
+    if (plan && flag) Object.assign(meta, {
+      plan_key: plan.key, previous: edit.row?.enabled ?? null, affected_count: betaInheritors(data, plan, flag).length,
+    });
+    else if (plan) Object.assign(meta, { plan_key: plan.key, previous: base(data, plan, feature), affected_count: affected(data, plan, feature).length });
     await saveAccess(clientId, data, edit, value);
     recordAdminEvent(supabase, { eventType: type, clientId, source: "admin_dashboard", meta: { ...meta, client_id: clientId ?? null } });
     setEdit(null);
@@ -148,7 +157,7 @@ export default function EntitlementsPanel({ clientId, onChange }) {
         const actual = valueFor(data, selected, f);
         const rpc = resolved[f.key][field(f) === "bool_value" ? "enabled" : "limit"];
         const beta = flags.find(flag => flag.key === f.key);
-        const gated = beta && !(grant(data, beta)?.enabled ?? beta.default_enabled);
+        const gated = beta && !betaValue(data, selected, beta, clientId);
         return <><strong>{display(actual)}</strong>
           {actual === true && gated && f.key === "directory_pages" && <div>Generation blocked by beta setting</div>}
           {actual === true && gated && f.key === "custom_domain" && <div>Domains hidden in portal</div>}
@@ -168,7 +177,7 @@ export default function EntitlementsPanel({ clientId, onChange }) {
   return <>
     <Section title={selected ? selected.name : "Plan defaults"}
       description={selected ? "Commercial access includes overrides and emergency suspensions. Check beta access below. Counts include archived maps." :
-        "Select a value to review and edit it. Founding Partner automatically includes every commercial feature with unlimited usage. Beta access is separate."}
+        "Select a value to review and edit it. Founding Partner automatically includes every commercial feature with unlimited usage. Set beta access for each plan below."}
       actions={<><Button onClick={refresh}>Refresh</Button>{selected && <>
         <Button as={Link} to="/admin/plans">Compare plans</Button>
         <Button variant="primary" onClick={() => setEdit({})}>Change plan</Button>
@@ -178,12 +187,26 @@ export default function EntitlementsPanel({ clientId, onChange }) {
     {groups.map(([title, keys]) => <Section key={title} title={title} flush>
       <DataTable caption={title} columns={columns} rows={keys.map(key => features.find(f => f.key === key)).filter(Boolean)} />
     </Section>)}
+    {!selected && <Section title="Beta access" description="Select a value to allow, deny or inherit the platform default. Customer overrides take priority. Commercial requirements and individual permissions still apply." flush>
+      <DataTable caption="Plan beta access" rows={flags} getRowId={f => f.key} columns={[
+        { key: "key", label: "Feature", render: f => <><strong>{rollout[f.key]?.[0] || f.key}</strong><div>{rollout[f.key]?.[1]}</div></> },
+        { key: "default", label: "Platform", render: f => display(f.default_enabled) },
+        ...plans.map(plan => ({
+          key: plan.key, label: plan.name, render: flag => {
+            const row = planBetaRow(data, plan, flag);
+            const label = display(row?.enabled ?? flag.default_enabled) + (row ? "" : " · inherited");
+            return <Button size="sm" aria-label={plan.name + " · beta " + flag.key + " · " + label}
+              onClick={() => setEdit({ plan, flag, row })}>{label}</Button>;
+          },
+        })),
+      ]} />
+    </Section>}
     {selected && <Section title="Beta access" description="Organisation settings for ordinary customers. Staff visibility, user permissions and commercial requirements can differ." flush>
       <DataTable caption="Beta access" rows={flags} getRowId={f => f.key} columns={[
         { key: "key", label: "Feature", render: f => <><strong>{rollout[f.key]?.[0] || f.key}</strong><div>{rollout[f.key]?.[1]}</div></> },
-        { key: "default", label: "Default", render: f => display(f.default_enabled) },
+        { key: "default", label: "Plan", render: f => display(betaValue(data, selected, f)) },
         { key: "override", label: "Override", render: f => display(grant(data, f)?.enabled) },
-        { key: "result", label: "Customer flag", render: f => display(grant(data, f)?.enabled ?? f.default_enabled) },
+        { key: "result", label: "Customer flag", render: f => display(betaValue(data, selected, f, clientId)) },
         { key: "edit", label: "", render: f => <Button size="sm" aria-label={"Edit beta " + f.key} onClick={() => setEdit({ flag: f, row: grant(data, f) })}>Edit</Button> },
       ]} />
     </Section>}

@@ -206,7 +206,19 @@ export function PlusIcon(props) {
 }
 
 /** Rail icon lookup by `nav.config.json`'s `icon` field. */
+function SlidersIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M3 5h3m4 0h11M3 12h11m4 0h3M3 19h5m4 0h9" />
+      <circle cx="8" cy="5" r="2" />
+      <circle cx="16" cy="12" r="2" />
+      <circle cx="10" cy="19" r="2" />
+    </Icon>
+  );
+}
+
 export const RAIL_ICONS = {
+  sliders: SlidersIcon,
   home: HomeIcon,
   map: MapIcon,
   book: BookIcon,

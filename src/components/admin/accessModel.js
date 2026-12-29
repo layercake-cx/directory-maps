@@ -10,7 +10,7 @@ export const rollout = {
   custom_domain: ["Domains", "Controls portal visibility. Map attachment requires the commercial entitlement."],
   claims: ["Claims", "The widget uses the commercial entitlement and directory settings. This flag alone does not control it."],
   integrations: ["Integrations", "Controls the portal section. Existing provider connections are separate."],
-  benchmarks: ["Benchmarks", "Requires an explicit grant for this customer and the appropriate workspace permissions."],
+  benchmarks: ["Benchmarks", "Requires beta access and the appropriate workspace permissions."],
 };
 export const field = f => f.entitlement_type === "boolean" ? "bool_value" : "limit_value";
 export function display(value) {
@@ -34,4 +34,18 @@ export function inheritors(customers, overrides, plan, feature) {
   const exceptions = new Set(overrides.filter(o => o.feature_id === feature.id &&
     (field(feature) === "limit_value" || o.bool_value != null)).map(o => o.client_id));
   return customers.filter(c => c.plan_key === plan.key && !exceptions.has(c.id));
+}
+
+export function planBetaRow(data, plan, flag) {
+  return data.beta.find(b => b.plan_key === plan.key && b.flag_key === flag.key);
+}
+
+export function betaValue(data, plan, flag, customerId) {
+  const override = data.grants.find(g => g.client_id === customerId && g.flag_key === flag.key);
+  return override?.enabled ?? planBetaRow(data, plan, flag)?.enabled ?? flag.default_enabled;
+}
+
+export function betaInheritors(data, plan, flag) {
+  const exceptions = new Set(data.grants.filter(g => g.flag_key === flag.key).map(g => g.client_id));
+  return data.clients.filter(c => c.plan_key === plan.key && !exceptions.has(c.id));
 }

@@ -39,7 +39,7 @@ export default function DirectoryPublishPanel({ directory, clientSlug, canPublis
       setErr(
         "Published, but the public pages weren't generated: the Directories feature isn't enabled for this client yet. " +
         (pathname.startsWith("/admin/")
-          ? "Open Entitlements → Beta access, allow Directories & Categories, then publish again."
+          ? "Open Plan & entitlements → Beta access, allow Directories & Categories, then publish again."
           : "Ask an admin to enable it under Feature access (beta) on the customer's detail page, then publish again."),
       );
     } else if (result?.skipped) {

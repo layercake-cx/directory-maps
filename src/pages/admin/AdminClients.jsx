@@ -234,7 +234,6 @@ export default function AdminClients() {
           subtitle: "Every organisation on the platform.",
           actions: (
             <>
-              <Button as={Link} to="/admin/plans">Plans &amp; entitlements</Button>
               <Button onClick={load}>Refresh</Button>
               <Button as={Link} to="/admin/clients/new" variant="primary">New customer</Button>
             </>
