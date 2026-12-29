@@ -5,7 +5,7 @@ import { supabase } from "./supabase";
  *
  * Flags are resolved server-side by the get_my_feature_flags() RPC, which
  * applies the precedence: admin > internal (@layercake-cx.biz) > per-org
- * override > registry default. The frontend only reads the resolved result
+ * override > plan > registry default. The frontend only reads the resolved result
  * and, for admins, reads/writes per-organisation overrides.
  *
  * This is UI/route gating for in-development features, not a security
@@ -54,11 +54,11 @@ function isMissingRelationError(error) {
   );
 }
 
-/** Admin: list a client's per-organisation flag overrides. */
-export async function listClientFeatureOverrides(clientId) {
+/** Admin: list resolved organisation flags, without staff visibility bypasses. */
+export async function listClientFeatureAccess(clientId) {
   if (!clientId) return [];
   const { data, error } = await supabase
-    .from("feature_flag_overrides")
+    .from("effective_beta_access")
     .select("flag_key, enabled")
     .eq("client_id", clientId);
   if (error) {
@@ -81,9 +81,9 @@ export async function setClientFeatureOverride(clientId, flagKey, enabled) {
   if (error) throw error;
 }
 
-/** Admin: distinct client ids with at least one enabled per-organisation override ("beta access"). */
+/** Admin: distinct client ids with at least one enabled organisation flag ("beta access"). */
 export async function listClientIdsWithBetaAccess() {
-  const { data, error } = await supabase.from("feature_flag_overrides").select("client_id").eq("enabled", true);
+  const { data, error } = await supabase.from("effective_beta_access").select("client_id").eq("enabled", true);
   if (error) {
     if (isMissingRelationError(error)) return [];
     throw error;

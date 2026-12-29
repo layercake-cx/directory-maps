@@ -23,7 +23,6 @@ import {
   DEFAULT_MAP_STYLE_SETTINGS,
   normalizeMapStyleSettings,
 } from "../../lib/mapStyleSettings.js";
-import { listClientFeatureOverrides } from "../../lib/featureFlags.js";
 import { Button, Skeleton, useConfirm } from "../../components/ui";
 import {
   MapDesignPanel, MapGeneralPanel, MapGroupDesignEditor, MapGroupsPanel, MapListingLogoPanel, MapMessageDrawer, MapOverlayPanel,
@@ -364,11 +363,9 @@ export default function AdminMapDashboard() {
         setMsg("");
 
         let m = null;
-        const [{ data: c, error: ce }, listingsRes, flagOverrides] = await Promise.all([
+        const [{ data: c, error: ce }, listingsRes] = await Promise.all([
           supabase.from("clients").select("id,name,slug,email_test_mode,email_test_recipient").eq("id", clientId).single(),
           supabase.from("listings").select("id,name,lat,lng,group_id,is_active,logo_url,website_url,email,phone,address,country,notes_html,allow_html,logo_bg").eq("map_id", mapId),
-          // Optional: must not fail the map load if the feature-flag tables are on staging only.
-          listClientFeatureOverrides(clientId).catch(() => []),
         ]);
         let l = listingsRes.data;
         let le = listingsRes.error;

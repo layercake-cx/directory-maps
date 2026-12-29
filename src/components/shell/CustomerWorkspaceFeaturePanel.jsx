@@ -24,7 +24,7 @@ export default function CustomerWorkspaceFeaturePanel({ clientId, clientName }) 
             { id: "directories", label: "Directories", route: `${basePath}/directories` },
             { id: "benchmarks", label: "Benchmarks", route: `${basePath}/benchmarks` },
             { id: "categorisations", label: "Categories", route: `${basePath}/categorisations` },
-            { id: "entitlements", label: "Entitlements", route: `${basePath}/entitlements` },
+            { id: "entitlements", label: "Plan & entitlements", route: `${basePath}/entitlements` },
             { id: "details", label: "Customer details", route: `${basePath}/details` },
             { id: "users", label: "Users", route: `${basePath}/users` },
             { id: "messaging", label: "Messaging", route: `${basePath}/messaging` },

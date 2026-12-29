@@ -7,7 +7,7 @@ import EntitlementsPanel from "../../components/admin/EntitlementsPanel.jsx";
 export default function AdminPlans() {
   return (
     <AdminLayout>
-      <PageLayout head={{ title: "Plans & entitlements", actions: <Button as={Link} to="/admin/clients">Customers</Button> }}>
+      <PageLayout head={{ title: "Plans & Entitlements", actions: <Button as={Link} to="/admin/clients">Customers</Button> }}>
         <EntitlementsPanel />
       </PageLayout>
     </AdminLayout>

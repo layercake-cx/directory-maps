@@ -28,7 +28,7 @@ import { DOMAINS_SUBTITLE } from "../../lib/clientDomains.js";
 import { getLimitReachedMessage } from "../../lib/entitlementMessages.js";
 import {
   BENCHMARKS_FLAG,
-  listClientFeatureOverrides,
+  listClientFeatureAccess,
 } from "../../lib/featureFlags.js";
 
 export default function AdminClientDetail() {
@@ -107,7 +107,7 @@ export default function AdminClientDetail() {
         // tables exist on staging only; a directories embed error must not
         // wipe the Maps tab).
         listDirectories(clientId).catch(() => []),
-        listClientFeatureOverrides(clientId).catch(() => []),
+        listClientFeatureAccess(clientId).catch(() => []),
         fetchClientEntitlements(clientId).catch(() => ({})),
       ]);
 
@@ -392,7 +392,7 @@ export default function AdminClientDetail() {
           {activeTab === "benchmarks" && (
             benchmarksEnabled ? <Benchmarks key={clientId} clientId={clientId} staff /> :
               <PageLayout head={{ title: "Benchmarks" }}>
-                <Section title="Enable Benchmarks in Entitlements → Beta access" description="Turn on the Benchmarks feature for this workspace to build a population." />
+                <Section title="Enable Benchmarks in Plan & entitlements → Beta access" description="Turn on the Benchmarks feature for this workspace to build a population." />
               </PageLayout>
           )}
 
@@ -418,7 +418,7 @@ export default function AdminClientDetail() {
           )}
 
           {activeTab === "entitlements" && (
-            <PageLayout head={{ title: "Entitlements", subtitle: "Plan, feature access and limits for this customer." }}>
+            <PageLayout head={{ title: "Plan & entitlements", subtitle: "Plan, feature access and limits for this customer." }}>
               {topError}
               <EntitlementsPanel key={clientId} clientId={clientId} onChange={load} />
             </PageLayout>

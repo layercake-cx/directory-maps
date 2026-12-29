@@ -234,8 +234,8 @@
         {
           "id": "pl-beta",
           "text": "Which customers have beta access?",
-          "reply": ["Filter Customers by 'With beta access'. Open the customer’s Entitlements tab and review Beta access alongside their commercial plan."],
-          "sources": [{ "label": "Customers", "to": "/admin/clients" }, { "label": "Plans & entitlements", "to": "/admin/plans" }]
+          "reply": ["Filter Customers by 'With beta access'. Open the customer’s Plan & entitlements tab and review Beta access alongside their commercial plan."],
+          "sources": [{ "label": "Customers", "to": "/admin/clients" }, { "label": "Plans & Entitlements", "to": "/admin/plans" }]
         },
         {
           "id": "pl-errors",

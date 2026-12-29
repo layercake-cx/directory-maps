@@ -363,3 +363,9 @@ Document actual project refs and URLs in your internal vault — not in this pub
 ---
 
 *Last updated to reflect: Resend team invites, tenant RLS, Stripe partial integration, Vercel primary hosting.*
+
+### Plan beta access
+
+The admin-only `plan_beta_access` table holds optional plan/flag choices. The security-invoker view `effective_beta_access` resolves customer override, plan choice and registry default in that order. Existing admin RLS remains on underlying tables. The authenticated user RPC retains admin and internal visibility rules. The six benchmark routines use the view with existing workspace, role and run checks. Directory page generation, directory site generation and directory domain attachment read it with the service role, scoped by customer and flag. Commercial checks remain separate. A failed read stops the operation.
+
+The clients profile policy permits own-row edits. The plan guard rejects direct non-admin API changes to plan_key while allowing unchanged values, ordinary Basic signup and trusted service provisioning. Staging rehearsal covered denied non-admin reassignment, unchanged assignment, per-plan isolation and customer denial. No portal navigation grants access. Deploy both migrations before the functions and frontend.

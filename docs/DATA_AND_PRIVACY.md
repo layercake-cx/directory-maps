@@ -504,3 +504,5 @@ Update this document when:
 
 Archiving a directory, map or customer in the app takes it offline and makes it read-only, but **does not delete anything**: every row, publication, file, setting and history entry is kept so it can be restored. Archived data is therefore still retained. This is not deletion, and a deletion request from a person or organisation is handled separately (see BACKLOG for the planned retention policy). No third party receives archived data; processing for archived items (syncs, AI jobs, outgoing email) is paused.
 
+
+Plan beta settings use the existing Supabase project. The admin event contains actor identifiers, plan and flag keys, old and new choices and the number of inheriting customers. Directory functions read the effective flag using the customer ID and flag key. No additional provider or external payload is involved.

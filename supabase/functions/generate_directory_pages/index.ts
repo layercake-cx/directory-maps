@@ -30,6 +30,7 @@
  * Auth: service-role only (called server-side / from cron).
  */
 
+import { resolveFeatureFlag } from "../_shared/featureFlags.ts";
 import { errorMessage } from "../_shared/errors.ts";
 import { createServiceClient } from "../_shared/supabase.ts";
 import {
@@ -222,26 +223,6 @@ function buildSitemap(opts: { clientSlug: string; mapSlug: string; listings: Lis
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
 }
 
-async function resolveDirectoryPagesFlag(
-  db: ReturnType<typeof createServiceClient>,
-  clientId: string,
-): Promise<boolean> {
-  const { data: override } = await db
-    .from("feature_flag_overrides")
-    .select("enabled")
-    .eq("client_id", clientId)
-    .eq("flag_key", "directory_pages")
-    .maybeSingle();
-  if (override) return override.enabled === true;
-
-  const { data: flag } = await db
-    .from("feature_flags")
-    .select("default_enabled")
-    .eq("key", "directory_pages")
-    .maybeSingle();
-  return flag?.default_enabled === true;
-}
-
 async function generateForMap(mapId: string): Promise<{ map_id: string; skipped?: string; count?: number }> {
   const db = createServiceClient();
 
@@ -276,7 +257,7 @@ async function generateForMap(mapId: string): Promise<{ map_id: string; skipped?
     .single();
   if (clientErr) throw new Error(`Client query failed: ${clientErr.message}`);
 
-  const flagEnabled = await resolveDirectoryPagesFlag(db, client.id);
+  const flagEnabled = await resolveFeatureFlag(db, client.id, "directory_pages");
   if (!flagEnabled) return { map_id: mapId, skipped: "flag_disabled" };
 
   const { data: entitled, error: entErr } = await db.rpc("resolve_directory_pages_entitlement", {
