@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { fetchDirectoryEvents } from "../lib/directoryEngagement.js";
 import { supabase } from "../lib/supabase";
 import { deriveDirectoryMetrics, getStartDate } from "../lib/engagementAnalytics";
 
@@ -22,35 +23,27 @@ export function useDirectoryEngagement(directoryId, days) {
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     (async () => {
       try {
         setLoading(true);
         setError("");
-        const startDate = getStartDate(days);
-        const { data, error: fetchErr } = await supabase
-          .from("map_engagement_events")
-          .select("occurred_at, event_type, listing_id, meta, client_session_id")
-          .eq("directory_id", directoryId)
-          .gte("occurred_at", startDate.toISOString())
-          .order("occurred_at", { ascending: true });
-
-        if (cancelled) return;
-        if (fetchErr) throw fetchErr;
-        setEvents(data ?? []);
+        const data = await fetchDirectoryEvents(supabase, directoryId, getStartDate(days), signal);
+        if (!signal.aborted) setEvents(data);
       } catch (e) {
-        if (!cancelled) {
+        if (!signal.aborted) {
           setError(e?.message ?? String(e));
           setEvents([]);
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     })();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [directoryId, days]);
 

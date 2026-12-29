@@ -1,0 +1,9 @@
+[
+  {
+    "id": "directory-insights",
+    "text": "Where can I see recent directory views?",
+    "terms": ["views over time", "directory performance", "directory insights", "recent directory views", "missing views"],
+    "reply": "Open Engagement → Insights and choose the last 7, 14 or 30 days. Views over time includes today and counts visits to the directory and entry pages. The sessions line counts each visitor session once per day.",
+    "links": ["insights"]
+  }
+]

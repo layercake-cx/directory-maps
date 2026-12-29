@@ -24,7 +24,7 @@ export default function DirectoryAnalyticsRoute() {
   const { directoryId } = useDirectory();
   const [searchParams, setSearchParams] = useSearchParams();
   const days = parseDaysParam(searchParams.get("days"), 30);
-  const { events, metrics, loading, error } = useDirectoryEngagement(directoryId, days);
+  const { metrics, loading, error } = useDirectoryEngagement(directoryId, days);
   const [entryNameById, setEntryNameById] = useState({});
 
   function setDays(next) {
@@ -33,7 +33,11 @@ export default function DirectoryAnalyticsRoute() {
     setSearchParams(p, { replace: true });
   }
 
-  const listingIds = useMemo(() => [...new Set(events.map((e) => e.listing_id).filter(Boolean))], [events]);
+  // Only resolve names for the 25 displayed entries, even across many event pages.
+  const listingIds = useMemo(
+    () => deriveTopDirectoryEntries(metrics.entryCounts, {}).map((row) => row.listingId),
+    [metrics.entryCounts],
+  );
 
   useEffect(() => {
     if (listingIds.length === 0) {

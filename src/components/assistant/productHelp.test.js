@@ -93,3 +93,12 @@ test("missing usage guidance points staff to refresh without treating missing va
   assert.equal(reply.sources[0].to, "entitlements");
   assert.equal(productHelp("What does pending unavailable mean?", page), null);
 });
+
+test("recent views lead to directory Insights in both portals", () => {
+  for (const portal of [page, admin]) {
+    const result = productHelp("Where can I see recent directory views?", portal);
+    assert.match(result.paragraphs[0], /including today|includes today/);
+    assert.equal(result.base, portal.base);
+    assert.equal(result.sources[0].to, "directories/:directoryId/insights");
+  }
+});

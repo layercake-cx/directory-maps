@@ -8,6 +8,19 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-29 — [Staging] Directory Insights date range
+
+Busy directories could show only the first two days of a month because Insights stopped after one page of events. Both portals now load every page before calculating views, sessions and totals.
+
+- [x] Local Chrome with synthetic data showed 30 days and 1,028 views per portal, up from two days and 1,000 views.
+- [x] Both Vercel previews built for `3688fb1` on PR #383. The affected Insights link redirected to Vercel sign-in.
+- [ ] Verify the selected range in an authenticated preview.
+- [ ] Check the affected directory after production release.
+
+Rollback by restoring the directory Insights route and hook from `c8e0e00` through a GitHub PR.
+
+---
+
 ## 2026-12-29 — [Staging] Staff customer navigation
 
 Staff keep the platform icon bar when opening a customer. Three dividers separate the customer links into four groups so staff can find account settings at the bottom without a duplicate menu.
