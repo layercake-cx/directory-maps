@@ -14,6 +14,7 @@ An invitation count failed with a bodyless 403 and left staff looking at placeho
 
 - [x] Applied `20261229125000_admin_pending_invites.sql` to staging after transaction and rollback rehearsals, non-admin refusal and CLI dry run. Counts unchanged for 7 customers, 7 contacts, 0 invitations, 13 maps, 413 listings, 4 directories and 217 entries. RLS enabled and zero checked orphans.
 - [x] Simulated empty 403s for invitations and listings in local Chrome. Commercial and beta controls rendered and Refresh recovered counts without writes.
+- [x] [PR #381](https://github.com/layercake-cx/directory-maps/pull/381) passed compliance and both Vercel builds at `4c10be9`. The [staging preview](https://directory-maps-git-fix-2026-12-29-custome-dfe6dd-layercake-apps.vercel.app/admin/clients) requires Vercel sign-in.
 - [ ] Verify signed-in staging with staff. Production migration needs approval before merge. Check the affected customer after the automatic frontend release.
 
 Rollback the frontend to `a969a3e` via PR and use `_20261229125000_admin_pending_invites.rollback.sql` to remove only the new count function. Reverting the UI restores the old loading risk.
