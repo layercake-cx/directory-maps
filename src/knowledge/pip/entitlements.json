@@ -11,6 +11,6 @@
     "text": "Where do I manage beta access?",
     "links": ["/admin/plans", "/admin/clients", "entitlements"],
     "terms": ["entitlements", "pending unavailable", "usage counts", "plan not loading", "customer override", "beta access", "enable benchmarks", "change customer plan", "reset to plan", "feature access"],
-    "reply": "In the staff workspace, open Plan & entitlements. Change plan keeps existing exceptions. Choose Edit to allow, deny or set a limit. Choose Inherit to remove an override, then Save changes. Under Beta access, choose Inherit plan default to follow the plan or Allow or Deny for this customer. Map listing pages require both settings. If a usage count is unavailable, select Refresh. Missing counts do not mean zero. Choose Retry if the plan settings failed to load."
+    "reply": "In Customers, select a customer and open Plan & entitlements near the bottom of the customer panel. The black icon bar opens platform pages. Change plan keeps existing exceptions. Choose Edit to allow, deny or set a limit. Choose Inherit to remove an override, then Save changes. Under Beta access, choose Inherit plan default to follow the plan or Allow or Deny for this customer. Map listing pages require both settings. If a usage count is unavailable, select Refresh. Missing counts do not mean zero. Choose Retry if the plan settings failed to load."
   }
 ]
