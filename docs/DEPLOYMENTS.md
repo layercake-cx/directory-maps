@@ -13,6 +13,7 @@ A plain-English record of every deployment to staging and production. Newest ent
 Staff keep the platform icon bar when opening a customer. Three dividers separate the customer links into four groups so staff can find account settings at the bottom without a duplicate menu.
 
 - [x] Local Chrome with a synthetic customer showed all eight platform links, three dividers and the correct active link after selecting each of the ten customer sections.
+- [x] Both Vercel previews completed for `6444f49` on PR #382. Opening `/admin/clients` reached Vercel sign-in.
 - [ ] Verify customer links and platform navigation on Vercel Preview.
 - [ ] Verify production after merge.
 
