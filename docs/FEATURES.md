@@ -688,7 +688,7 @@ Files: `EmbedMap.jsx`, `PublishedMapView.jsx`, `DirectoryMap.jsx`, `contactMessa
 
 ## 6. Admin console
 
-**Plans & Entitlements** in the platform strip at `/admin/plans` compares the four existing plans and edits individual non-Founder defaults with an impact preview. Beta defaults can be set for every plan. The staff-only Plan & entitlements screen shows seven commercial values, usage, plan change previews and the rollout registry. Overrides support explicit denial, zero, unlimited and reset. Publishing subscriptions and portal enforcement remain separate.
+**Plans & Entitlements** in the platform strip at `/admin/plans` compares the four existing plans and edits individual non-Founder defaults with an impact preview. Beta defaults can be set for every plan. The staff-only Plan & entitlements screen shows seven commercial values, independently loaded usage counts, plan change previews and the rollout registry. Failed counts are marked unavailable. Overrides support explicit denial, zero, unlimited and reset. Publishing subscriptions and portal enforcement remain separate.
 
 **Base route:** `/admin` · **Gate:** `profiles.role = 'admin'`.
 
