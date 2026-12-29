@@ -23,6 +23,7 @@ import ClaimManager from "./pages/claim/ClaimManager.jsx";
 import ClaimFocusedEditor from "./pages/claim/ClaimFocusedEditor.jsx";
 import DirectorySiteFrame from "./components/claim/DirectorySiteFrame.jsx";
 
+import AdminPlans from "./pages/admin/AdminPlans.jsx";
 import AdminClients from "./pages/admin/AdminClients.jsx";
 import AdminUiKit from "./pages/admin/AdminUiKit.jsx";
 import AdminListings from "./pages/admin/AdminListings.jsx";
@@ -187,6 +188,8 @@ export default function App() {
           </AdminGate>
         }
       />
+
+      <Route path="/admin/plans" element={<AdminGate><AdminPlans /></AdminGate>} />
 
       {/* Admin · Clients */}
       <Route

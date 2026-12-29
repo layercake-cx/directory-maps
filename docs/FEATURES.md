@@ -352,7 +352,7 @@ A generic feature-flag layer so in-development features can be tested in product
 | Flag registry | `feature_flags` table | One row per flag: `default_enabled` (global default), `internal_enabled` (auto-on for `@layercake-cx.biz`) |
 | Per-org overrides | `feature_flag_overrides` table | One row grants/denies a flag for a single client — how a customer is let into a beta |
 | Resolution | `get_my_feature_flags()` RPC (security definer) | Precedence: admin → internal (`@layercake-cx.biz` + `internal_enabled`) → per-org override → default |
-| Admin control | Customer detail → **Feature access (beta)** | Toggle grants/clears the per-org override; emits `ops_feature_flag_changed` |
+| Admin control | Customer → **Entitlements → Beta access** | Allow, deny or inherit the platform default; emits `ops_feature_flag_changed` |
 
 Resolution is **UI/route gating for unreleased features, not a security boundary** — the underlying tables keep their own tenant-scoped RLS. Flags fail closed: if the RPC errors, features stay hidden.
 
@@ -364,7 +364,7 @@ Built 2026-08-21/22, removed 2026-09-06. This was the foundational enrichment pi
 
 ### 4.4e Directory & LLM/search discoverability (Epic 3, new, in development)
 
-> **Visibility:** gated behind a new `directory_pages` beta feature flag (same "Feature access (beta)" toggle pattern) plus a dedicated commercial entitlement `features.maps.directory_pages` (Professional plan and above, or Founding Partner).
+> **Visibility:** gated behind a new `directory_pages` beta feature flag (Entitlements → Beta access) plus a dedicated commercial entitlement `features.maps.directory_pages` (Professional plan and above, or Founding Partner).
 
 Prompted by testing Epic 2 with an external LLM: the app is a pure client-rendered SPA, so a normal web crawl (or an LLM's URL-fetch tool) sees only a loading shell — no real listing content, no structured data. This epic makes published maps crawlable without adding server-side rendering to the app itself.
 
@@ -381,7 +381,7 @@ Files: `supabase/functions/generate_directory_pages/index.ts`, `middleware.js`; 
 
 ### 4.4f Custom domains — "Bring Your Own Domain" (Epic 4, new, in development)
 
-> **Visibility:** gated behind a new `custom_domain` beta feature flag (same "Feature access (beta)" toggle pattern) plus a dedicated commercial entitlement `features.maps.custom_domain` (Professional plan and above, or Founding Partner). Favicon config and baseline SEO metadata quality (later phases of this epic) are deliberately **not** tier-gated — only the custom domain itself and its attached Google Analytics config are.
+> **Visibility:** gated behind a new `custom_domain` beta feature flag (Entitlements → Beta access) plus a dedicated commercial entitlement `features.maps.custom_domain` (Professional plan and above, or Founding Partner). Favicon config and baseline SEO metadata quality (later phases of this epic) are deliberately **not** tier-gated — only the custom domain itself and its attached Google Analytics config are.
 
 Lets a client point a domain or subdomain they own at one of their maps, verify it, and publish to it — verified end-to-end against a real domain on staging.
 
@@ -649,7 +649,7 @@ Layercake is moving AI usage onto the customer's own provider account (customers
 
 ### 4.4o Discover Benchmarks
 
-**In production since 26 December 2026, off by default.** Layercake staff enable **Benchmarks** in **Customer details** for an active customer. The same workspace serves staff and customer managers. Select **Benchmarks** again to return to the list. If an edition has unsaved changes, choose **Stay** or **Leave page**. The 27 December fixes also keep workspace navigation available if the benchmark panel fails.
+**In production since 26 December 2026, off by default.** Layercake staff enable **Benchmarks** in **Entitlements → Beta access** for an active customer. The same workspace serves staff and customer managers. Select **Benchmarks** again to return to the list. If an edition has unsaved changes, choose **Stay** or **Leave page**. The 27 December fixes also keep workspace navigation available if the benchmark panel fails.
 
 | Capability | Who can use it and what happens |
 |---|---|
@@ -687,6 +687,8 @@ Files: `EmbedMap.jsx`, `PublishedMapView.jsx`, `DirectoryMap.jsx`, `contactMessa
 ---
 
 ## 6. Admin console
+
+**Plans & entitlements** at `/admin/plans` compares the four existing plans and edits individual non-Founder defaults with an impact preview. Customer Entitlements shows seven commercial values, usage, plan change previews and the rollout registry. Overrides support explicit denial, zero, unlimited and reset. Publishing subscriptions and portal enforcement remain separate.
 
 **Base route:** `/admin` · **Gate:** `profiles.role = 'admin'`.
 

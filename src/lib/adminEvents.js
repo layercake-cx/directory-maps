@@ -88,7 +88,7 @@ export const ADMIN_EVENT_SUBTYPES_BY_CATEGORY = {
   billing: ["checkout_session_created", "checkout_failed"],
   ops: ["deploy_hook_triggered", "deploy_hook_failed", "feature_flag_changed", "entitlement_kill_switch_toggled"],
   leads: ["status_changed"],
-  entitlements: ["plan_changed", "override_set", "override_cleared"],
+  entitlements: ["plan_changed", "plan_default_updated", "override_set", "override_cleared", "limit_blocked"],
   domain: ["added", "verified", "verify_failed", "removed"],
   integration: ["connected", "tested", "credentials_replaced", "disconnected"],
   ai: ["model_config_updated"],

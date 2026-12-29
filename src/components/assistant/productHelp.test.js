@@ -71,3 +71,14 @@ test("members, missing context and restored conversations never get inappropriat
     assert.equal(productHelp(q, page), null);
   }
 });
+
+test("plan and beta guidance targets admin routes only", () => {
+  const platform = { ...page, group: { id: "platform" }, base: "/", params: {} };
+  const plan = productHelp("Where do I edit a plan?", platform);
+  assert.equal(plan.sources[0].to, "/admin/plans");
+  const beta = productHelp("How do I enable Benchmarks?", admin);
+  assert.equal(beta.base + beta.sources[0].to, "/admin/clients/org/entitlements");
+  assert.equal(productHelp("How do I change beta access?", page), null);
+  assert.deepEqual(visibleHelp(beta, page).sources, []);
+  assert.deepEqual(visibleHelp(plan, platform).sources, plan.sources);
+});

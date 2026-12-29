@@ -20,20 +20,15 @@ import EntitlementsPanel from "../../components/admin/EntitlementsPanel.jsx";
 import EntitlementLimitModal from "../../components/admin/EntitlementLimitModal.jsx";
 import { fetchClientEntitlements } from "../../lib/entitlements.js";
 import {
-  ArchivedBanner, Button, Callout, Checkbox, DataTable, Dialog, EmptyState, Field, PageLayout, Pill, Section, SettingRow,
-  ReadOnly, SettingsLayout, Skeleton, Switch, TextInput,
+  ArchivedBanner, Button, Callout, Checkbox, DataTable, Dialog, EmptyState, Field, PageLayout, Pill, Section,
+  ReadOnly, SettingsLayout, Skeleton, TextInput,
 } from "../../components/ui/index.js";
 import "../../styles/wave-c/clients.css";
 import { DOMAINS_SUBTITLE } from "../../lib/clientDomains.js";
 import { getLimitReachedMessage } from "../../lib/entitlementMessages.js";
 import {
   BENCHMARKS_FLAG,
-  DIRECTORIES_FLAG,
-  DIRECTORY_PAGES_FLAG,
-  CUSTOM_DOMAIN_FLAG,
   listClientFeatureOverrides,
-  setClientFeatureOverride,
-  clearClientFeatureOverride,
 } from "../../lib/featureFlags.js";
 
 export default function AdminClientDetail() {
@@ -52,12 +47,7 @@ export default function AdminClientDetail() {
   const [slug, setSlug] = useState("");
   const [subscriptionActiveOverride, setSubscriptionActiveOverride] = useState(false);
   const [benchmarksEnabled, setBenchmarksEnabled] = useState(false);
-  const [directoriesFlagEnabled, setDirectoriesFlagEnabled] = useState(false);
-  const [directoryPagesFlagEnabled, setDirectoryPagesFlagEnabled] = useState(false);
-  const [directoryPagesFlagSaving, setDirectoryPagesFlagSaving] = useState(false);
-  const [customDomainFlagEnabled, setCustomDomainFlagEnabled] = useState(false);
-  const [customDomainFlagSaving, setCustomDomainFlagSaving] = useState(false);
-  const [flagSaving, setFlagSaving] = useState(false);
+
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
 
@@ -136,15 +126,6 @@ export default function AdminClientDetail() {
       setSlug(c?.slug ?? "");
       setSubscriptionActiveOverride(!!c?.subscription_active_override);
       setBenchmarksEnabled((flagOverrides ?? []).some((o) => o.flag_key === BENCHMARKS_FLAG && o.enabled));
-      setDirectoriesFlagEnabled(
-        (flagOverrides ?? []).some((o) => o.flag_key === DIRECTORIES_FLAG && o.enabled === true)
-      );
-      setDirectoryPagesFlagEnabled(
-        (flagOverrides ?? []).some((o) => o.flag_key === DIRECTORY_PAGES_FLAG && o.enabled === true)
-      );
-      setCustomDomainFlagEnabled(
-        (flagOverrides ?? []).some((o) => o.flag_key === CUSTOM_DOMAIN_FLAG && o.enabled === true)
-      );
       setContactName(primary?.name ?? "");
       setContactEmail(primary?.email ?? "");
     } catch (e) {
@@ -300,96 +281,6 @@ export default function AdminClientDetail() {
     recordAdminEvent(supabase, { eventType, meta, source: "admin_dashboard", clientId });
   };
 
-  async function handleToggleDirectoriesFlag(next) {
-    setFlagSaving(true);
-    setErr("");
-    setNotice("");
-    try {
-      if (next) {
-        await setClientFeatureOverride(clientId, DIRECTORIES_FLAG, true);
-      } else {
-        await clearClientFeatureOverride(clientId, DIRECTORIES_FLAG);
-      }
-      setDirectoriesFlagEnabled(next);
-      recordEvent("ops_feature_flag_changed", {
-        actor_admin_scope: "platform_admin",
-        client_id: clientId,
-        flag: DIRECTORIES_FLAG,
-        enabled: next,
-        source: "admin_client_detail",
-      });
-      setNotice(
-        next
-          ? "Directories enabled for this customer."
-          : "Directories reset to the default (hidden for this customer)."
-      );
-    } catch (e) {
-      setErr(e.message ?? String(e));
-    } finally {
-      setFlagSaving(false);
-    }
-  }
-
-  async function handleToggleDirectoryPagesFlag(next) {
-    setDirectoryPagesFlagSaving(true);
-    setErr("");
-    setNotice("");
-    try {
-      if (next) {
-        await setClientFeatureOverride(clientId, DIRECTORY_PAGES_FLAG, true);
-      } else {
-        await clearClientFeatureOverride(clientId, DIRECTORY_PAGES_FLAG);
-      }
-      setDirectoryPagesFlagEnabled(next);
-      recordEvent("ops_feature_flag_changed", {
-        actor_admin_scope: "platform_admin",
-        client_id: clientId,
-        flag: DIRECTORY_PAGES_FLAG,
-        enabled: next,
-        source: "admin_client_detail",
-      });
-      setNotice(
-        next
-          ? "Directory pages enabled for this customer."
-          : "Directory pages reset to the default (hidden for this customer)."
-      );
-    } catch (e) {
-      setErr(e.message ?? String(e));
-    } finally {
-      setDirectoryPagesFlagSaving(false);
-    }
-  }
-
-  async function handleToggleCustomDomainFlag(next) {
-    setCustomDomainFlagSaving(true);
-    setErr("");
-    setNotice("");
-    try {
-      if (next) {
-        await setClientFeatureOverride(clientId, CUSTOM_DOMAIN_FLAG, true);
-      } else {
-        await clearClientFeatureOverride(clientId, CUSTOM_DOMAIN_FLAG);
-      }
-      setCustomDomainFlagEnabled(next);
-      recordEvent("ops_feature_flag_changed", {
-        actor_admin_scope: "platform_admin",
-        client_id: clientId,
-        flag: CUSTOM_DOMAIN_FLAG,
-        enabled: next,
-        source: "admin_client_detail",
-      });
-      setNotice(
-        next
-          ? "Custom domains enabled for this customer."
-          : "Custom domains reset to the default (hidden for this customer)."
-      );
-    } catch (e) {
-      setErr(e.message ?? String(e));
-    } finally {
-      setCustomDomainFlagSaving(false);
-    }
-  }
-
   const clientBase = `/admin/clients/${encodeURIComponent(clientId)}`;
   const showTopError = err && activeTab !== "details" && activeTab !== "users";
   const topError = showTopError ? <Callout tone="danger">{err}</Callout> : null;
@@ -443,55 +334,6 @@ export default function AdminClientDetail() {
       key: "has_login",
       label: "Has login",
       render: (c) => (c.user_id ? "Yes" : <Pill tone="warn">Pending</Pill>),
-    },
-  ];
-
-  const detailsToggles = [
-    {
-      key: BENCHMARKS_FLAG,
-      label: "Benchmarks",
-      description: "Enable draft benchmark populations for this customer's managers and staff.",
-      checked: benchmarksEnabled,
-      disabled: flagSaving,
-      onChange: async (next) => {
-        setFlagSaving(true);
-        setErr("");
-        try {
-          await setClientFeatureOverride(clientId, BENCHMARKS_FLAG, next);
-          setBenchmarksEnabled(next);
-          recordEvent("ops_feature_flag_changed", { flag: BENCHMARKS_FLAG, enabled: next, actor_admin_scope: "platform_admin" });
-        } catch (e) {
-          setErr(e.message);
-        } finally {
-          setFlagSaving(false);
-        }
-      },
-    },
-    {
-      key: "directories",
-      label: "Directories & Categories",
-      description: "Show the Directories and Categories sections in this customer's portal. Saved immediately.",
-      checked: directoriesFlagEnabled,
-      disabled: flagSaving,
-      onChange: handleToggleDirectoriesFlag,
-    },
-    {
-      key: "directory-pages",
-      label: "Directory pages",
-      description:
-        "Generate crawlable directory + listing pages for this customer's published maps. Also requires the Directory pages entitlement (Entitlements tab). Saved immediately.",
-      checked: directoryPagesFlagEnabled,
-      disabled: directoryPagesFlagSaving,
-      onChange: handleToggleDirectoryPagesFlag,
-    },
-    {
-      key: "custom-domains",
-      label: "Custom domains",
-      description:
-        "Show the Domains section in this customer's portal, letting them add and verify their own domain. Also requires the Custom domain entitlement (Entitlements tab). Saved immediately.",
-      checked: customDomainFlagEnabled,
-      disabled: customDomainFlagSaving,
-      onChange: handleToggleCustomDomainFlag,
     },
   ];
 
@@ -550,7 +392,7 @@ export default function AdminClientDetail() {
           {activeTab === "benchmarks" && (
             benchmarksEnabled ? <Benchmarks key={clientId} clientId={clientId} staff /> :
               <PageLayout head={{ title: "Benchmarks" }}>
-                <Section title="Enable Benchmarks in Customer details" description="Turn on the Benchmarks feature for this workspace to build a population." />
+                <Section title="Enable Benchmarks in Entitlements → Beta access" description="Turn on the Benchmarks feature for this workspace to build a population." />
               </PageLayout>
           )}
 
@@ -578,9 +420,7 @@ export default function AdminClientDetail() {
           {activeTab === "entitlements" && (
             <PageLayout head={{ title: "Entitlements", subtitle: "Plan, feature access and limits for this customer." }}>
               {topError}
-              <Section>
-                <EntitlementsPanel clientId={clientId} recordEvent={recordEvent} />
-              </Section>
+              <EntitlementsPanel key={clientId} clientId={clientId} onChange={load} />
             </PageLayout>
           )}
 
@@ -609,21 +449,6 @@ export default function AdminClientDetail() {
                     checked={subscriptionActiveOverride}
                     onChange={(e) => setSubscriptionActiveOverride(e.target.checked)}
                   />
-                </Section>
-
-                <Section
-                  title="Feature access (beta)"
-                  description="Pre-release in-development features to this customer. Admins and @layercake-cx.biz users always see beta features; these toggles let specific customers in early."
-                  flush
-                >
-                  {detailsToggles.map((t) => (
-                    <SettingRow
-                      key={t.key}
-                      label={t.label}
-                      description={t.description}
-                      control={<Switch checked={t.checked} disabled={t.disabled} onChange={t.onChange} />}
-                    />
-                  ))}
                 </Section>
 
                 <Section

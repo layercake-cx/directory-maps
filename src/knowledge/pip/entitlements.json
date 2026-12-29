@@ -1,0 +1,16 @@
+[
+  {
+    "id": "access-plans",
+    "text": "How do I edit a plan?",
+    "links": ["/admin/plans"],
+    "terms": ["plan defaults", "edit a plan", "change a plan", "configure plans", "plan limits", "plans and entitlements"],
+    "reply": "In Customers, open Plans & entitlements. Select a plan value, review the customers who inherit it and choose Save changes. The change applies immediately. Founding Partner defaults are protected."
+  },
+  {
+    "id": "access-customer",
+    "text": "Where do I manage beta access?",
+    "links": ["/admin/plans", "/admin/clients", "entitlements"],
+    "terms": ["entitlements", "customer override", "beta access", "enable benchmarks", "change customer plan", "reset to plan", "feature access"],
+    "reply": "Open the customer’s Entitlements tab. Change plan keeps existing exceptions. Choose Edit to allow, deny or set a limit. Choose Inherit to remove an override, then Save changes. Under Beta access, edit the customer flag separately. Map listing pages require both settings."
+  }
+]

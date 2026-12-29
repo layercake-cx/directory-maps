@@ -1,3 +1,4 @@
+import access from "../../knowledge/pip/entitlements.json" with { type: "json" };
 import branding from "../../knowledge/pip/directory-branding.json" with { type: "json" };
 
 const tabs = {
@@ -26,6 +27,15 @@ export function brandingSuggestions(tab) {
 export function productHelp(text, page) {
   const query = normalise(text);
   const has = term => (" " + query + " ").includes(" " + term + " ");
+  const platform = page.group.id === "platform";
+  const customer = page.base.startsWith("/admin/clients/");
+  const answer = (platform || customer) && access.find(t => normalise(t.text) === query || t.terms.some(has));
+  if (answer) {
+    const sources = [{ label: "Plans & entitlements", to: answer.links[0] }];
+    if (answer.id === "access-customer") sources.unshift(customer
+      ? { label: "Entitlements", to: answer.links[2] } : { label: "Customers", to: answer.links[1] });
+    return { kind: "reply", topicId: answer.id, paragraphs: [answer.reply], sources, params: page.params, base: page.base };
+  }
   const directory = page.params.directoryId;
   const inDirectory = directory && directory !== "new" && page.group.id.startsWith("directory-");
   if (!inDirectory && !["directory", "directories", "look and feel"].some(has)) return null;
@@ -48,6 +58,10 @@ export function productHelp(text, page) {
 // Recheck stored answers when the active directory, portal or permission changes.
 export function visibleHelp(message, page) {
   if (!message.topicId) return message;
+  if (message.topicId.startsWith("access-")) {
+    return page.base === message.base && (page.group.id === "platform" || page.base.startsWith("/admin/clients/"))
+      ? message : { ...message, sources: [] };
+  }
   if (page.canManage && page.base === message.base && page.params.directoryId === message.params?.directoryId) return message;
   return { ...message, sources: [] };
 }
