@@ -50,7 +50,7 @@ export default function AppShell({ context, isStaff, homeHref, orgName, activeCl
             onMenu={() => setNavOpen((v) => !v)}
           />
           <div className="shell-body">
-            <Rail context={context} isStaff={isStaff} contact={contact} clientId={activeClientId} />
+            <Rail context={isStaff && activeClientId ? "platform" : context} isStaff={isStaff} contact={contact} clientId={activeClientId} />
             {panel ? (
               <div className="panel-slot" data-open={navOpen ? "true" : "false"}>
                 {panel}

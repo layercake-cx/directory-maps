@@ -149,7 +149,7 @@
 @keyframes ps-pulse { 50% { opacity: 0.35; } }
 .shell .publish-status-text { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
 .shell .publish-status-text span { color: var(--shell-text-muted); }
-.shell .panel-divider { height: 1px; background: var(--shell-line); }
+.shell .panel-divider { flex-shrink: 0; height: 1px; background: var(--shell-line); }
 .shell .nav-group { display: flex; flex-direction: column; gap: 2px; }
 .shell .nav-group-label {
   margin: 0 0 6px 10px; font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--tracking-label);

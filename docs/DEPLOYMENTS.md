@@ -8,6 +8,19 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-29 — [Staging] Staff customer navigation
+
+Staff keep the platform icon bar when opening a customer. Three dividers separate the customer links into four groups so staff can find account settings at the bottom without a duplicate menu.
+
+- [x] Local Chrome with a synthetic customer showed all eight platform links, three dividers and the correct active link after selecting each of the ten customer sections.
+- [x] Both Vercel previews completed for `6444f49` on PR #382. Opening `/admin/clients` reached Vercel sign-in.
+- [ ] Verify customer links and platform navigation on Vercel Preview.
+- [ ] Verify production after merge.
+
+Rollback by restoring the shell components and admin-shell.css from `149a523` and redeploying through GitHub.
+
+---
+
 ## 2026-12-29 — [Production] Customer plan loading
 
 An invitation count failed with a bodyless 403 and left staff looking at placeholders. Plan settings now load independently of usage. A missing count is labelled unavailable. The admin-only count function avoids a restricted user-table read in the invitation policy without changing that policy.

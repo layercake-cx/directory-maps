@@ -74,9 +74,10 @@ export default function FeaturePanel({ title, backHref, backLabel, subtitle, pri
       {safeGroups.map((group, i) => {
         if (!group.label) {
           return (
-            <div className="nav-group" key={i}>
-              {group.items.map(renderItem)}
-            </div>
+            <React.Fragment key={i}>
+              {group.divider && <div className="panel-divider" role="separator" />}
+              <div className="nav-group">{group.items.map(renderItem)}</div>
+            </React.Fragment>
           );
         }
         const open = openLabel === group.label;
