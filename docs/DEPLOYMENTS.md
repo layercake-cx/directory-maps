@@ -13,6 +13,7 @@ A plain-English record of every deployment to staging and production. Newest ent
 Admins can compare plan defaults, preview inheriting customers and edit one value at a time. Customer Entitlements shows usage, exceptions and beta settings together. The former switches hid inherited values and blank fields could create unlimited access. No plan or customer rows change on deployment. The public map and directory delivery paths are unchanged.
 
 - [x] Local model and Pip tests, UI checks, build and simulated Chrome admin edits. Before release all eight public production maps rendered in Chrome and uk-associations.com returned the directory.
+- [x] [PR #379](https://github.com/layercake-cx/directory-maps/pull/379) passed compliance and both Vercel builds at `0b11386`. All six published staging maps rendered using local Vite. The [admin preview](https://directory-maps-git-feat-2026-12-29-entitlements-layercake-apps.vercel.app/admin/plans) requires Vercel sign-in.
 - [ ] Signed-in staging verification with a disposable customer and authorised platform admin.
 - [ ] After merge verify the production build, eight published map routes and UK Associations directory.
 
