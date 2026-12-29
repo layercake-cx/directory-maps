@@ -429,6 +429,7 @@ Use these event types and metadata fields as the baseline. When implementing, pr
 
 #### Entitlements
 
+- **`entitlements_plan_default_updated`** records plan_key, feature_key, entitlement_type, previous and new typed value, affected_count and platform actor. No customer names.
 - **`entitlements_plan_changed`**
   - `meta`: `client_id`, `from_plan_key`, `to_plan_key`
 - **`entitlements_override_set`**

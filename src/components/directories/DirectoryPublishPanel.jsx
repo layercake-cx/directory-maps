@@ -38,7 +38,9 @@ export default function DirectoryPublishPanel({ directory, clientSlug, canPublis
     if (result?.skipped === "flag_disabled") {
       setErr(
         "Published, but the public pages weren't generated: the Directories feature isn't enabled for this client yet. " +
-        "Ask an admin to enable it under Feature access (beta) on the customer's detail page, then publish again.",
+        (pathname.startsWith("/admin/")
+          ? "Open Entitlements → Beta access, allow Directories & Categories, then publish again."
+          : "Ask an admin to enable it under Feature access (beta) on the customer's detail page, then publish again."),
       );
     } else if (result?.skipped) {
       setErr(`Published, but page generation was skipped (${result.skipped}). Ask an admin to check the customer's plan/entitlements, then publish again.`);
