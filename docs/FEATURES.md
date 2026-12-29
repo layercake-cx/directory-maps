@@ -692,14 +692,11 @@ Files: `EmbedMap.jsx`, `PublishedMapView.jsx`, `DirectoryMap.jsx`, `contactMessa
 
 **Base route:** `/admin` · **Gate:** `profiles.role = 'admin'`.
 
-Since the admin shell redesign's Phase 3 (2026-09-29), `/admin/clients/:clientId/...` pages render
-inside the same client-context (teal) shell as the real client portal, with a "Staff view" chip
-and a staff-only "Customer account" rail item — see `docs/design/admin-shell/INFORMATION_ARCHITECTURE.md`
-§4. `AdminClientDetail.jsx`'s sections (Maps, Directories, Benchmarks, Categories, Plan & entitlements,
-Customer details, Users, Messaging, Domains and Integrations) are now route-driven (`/admin/clients/:clientId/:tab`) instead
-of local component state, so each is directly linkable/bookmarkable; the bare `/admin/clients/:id`
-URL is still the "Maps" default. All other `/admin/*` routes (Customers, All maps, Logs, etc.)
-render in the platform (ink) context, unchanged.
+Staff on `/admin/clients/:clientId/...` keep the teal customer header and Staff view chip alongside
+the standard platform icon bar. The customer panel groups Maps, Directories and Benchmarks, then
+Categories and Users, then Messaging, Domains and Integrations, then Plan & entitlements and
+Customer details. Each section has a direct link. Maps opens at `/admin/clients/:clientId`.
+
 
 | Feature | Route | Description |
 |---------|-------|-------------|
