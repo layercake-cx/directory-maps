@@ -9,6 +9,8 @@ This document describes every external system that Layercake Maps sends data to,
 
 ## Platform entitlement administration
 
+The staff usage panel requests only the number of pending invitations per customer from Supabase. The count function returns no email addresses or invitation records.
+
 The admin comparison uses the existing Supabase project. Customer names and usage counts appear in the impact preview for authorised staff. Plan default events include actor identifiers, the plan and feature keys, previous and new values and an affected count. They exclude the list of customer names. No new provider or retention rule is introduced.
 
 ## Directory font previews

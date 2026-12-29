@@ -85,3 +85,10 @@ test("plan and beta guidance targets admin routes only", () => {
   assert.deepEqual(visibleHelp(beta, page).sources, []);
   assert.deepEqual(visibleHelp(plan, platform).sources, plan.sources);
 });
+
+test("missing usage guidance points staff to refresh without treating missing values as zero", () => {
+  const reply = productHelp("What does pending unavailable mean?", admin);
+  assert.match(reply.paragraphs[0], /Refresh/);
+  assert.equal(reply.sources[0].to, "entitlements");
+  assert.equal(productHelp("What does pending unavailable mean?", page), null);
+});
