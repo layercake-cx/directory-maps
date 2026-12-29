@@ -227,15 +227,15 @@
     },
     {
       "id": "platform",
-      "match": ["/admin/clients", "/admin/maps", "/admin/directories", "/admin/listings", "/admin/users", "/admin/leads", "/admin/user-activity", "/admin/error-log", "/admin/sync-log", "/admin/deployments"],
+      "match": ["/admin/plans", "/admin/clients", "/admin/maps", "/admin/directories", "/admin/listings", "/admin/users", "/admin/leads", "/admin/user-activity", "/admin/error-log", "/admin/sync-log", "/admin/deployments"],
       "pageLabel": "Platform",
       "welcome": "What can I help with on the platform?",
       "prompts": [
         {
           "id": "pl-beta",
           "text": "Which customers have beta access?",
-          "reply": ["Filter Customers by 'With beta access'. Entitlements on each customer control which features they see."],
-          "sources": [{ "label": "Customers", "to": "/admin/clients" }]
+          "reply": ["Filter Customers by 'With beta access'. Open the customer’s Entitlements tab and review Beta access alongside their commercial plan."],
+          "sources": [{ "label": "Customers", "to": "/admin/clients" }, { "label": "Plans & entitlements", "to": "/admin/plans" }]
         },
         {
           "id": "pl-errors",

@@ -281,3 +281,9 @@ The service/data layer. Grouped by concern:
 | [FEATURES.md](./FEATURES.md) | Product feature inventory |
 | [DEPLOY.md](./DEPLOY.md) / [ENVIRONMENTS_SETUP.md](./ENVIRONMENTS_SETUP.md) | Deploy and environment setup |
 | `AGENTS.md` | Git workflow, admin event instrumentation, documentation rules |
+
+### Platform plan and customer access administration
+
+AdminGate protects `/admin/plans` and the customer Entitlements tab. Both use EntitlementsPanel, accessData and accessModel. The platform matrix reads plan_features and previews inheritors including archived customers. Customer reads scope overrides, flags and exact usage counts to the route customer, compare get_client_entitlements against the insert-limit rules and preserve null as unlimited on a present numeric row. The commercial and rollout axes stay separate. The UI makes no changes to public maps, generators, billing, client guards or RLS.
+
+Each explicit save rechecks the snapshot and writes one scoped row. Updates and resets compare the original ID and timestamp, assignment compares the prior plan. New exceptions use insert to avoid overwriting a concurrent grant. Preview and save are separate requests, so a concurrent change elsewhere can still affect impact. Existing is_admin policies protect the catalogue and exceptions. Tests cover cross-customer impact filtering and restricted Pip links. No new privileges or database changes.
