@@ -8,6 +8,18 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-29 — [Staging] Platform plans and beta inheritance
+
+The platform sliders icon opens **Plans & Entitlements**. A plan can allow or deny a beta or follow the platform default. Staff keep exceptions in **Plan & entitlements** for each customer. Existing grants and denials still win. No plan defaults were seeded. The customer portal has no plan navigation.
+
+- [x] Staging `beqejxneehilplrtpntn` applied `20261229111500_plan_beta_access.sql` and `20261229113000_protect_plan_assignment.sql` after transaction rehearsals and CLI dry runs. The second rehearsal initially stopped on a test wrapper delimiter. The approved retry proved unchanged assignments work and direct non-admin changes fail. Both rollback scripts were rehearsed.
+- [x] Before and after each apply, 7 customers, 7 contacts, 13 maps, 413 listings, 4 directories, 217 entries, 4 plans, 21 commercial plan rows, 6 exceptions, 6 flags and 3 customer flag choices. RLS enabled and zero checked orphans. All 42 beta decisions unchanged. Tested plan isolation and explicit customer denial in a rolled-back transaction.
+- [x] Staging functions active with JWT verification retained: `generate_directory_site` v90, `generate_directory_pages` v16, `manage_client_domain` v16. No page templates or live content changed.
+- [x] 32 Node and 90 Deno tests, build, UI checks, isolated Chrome admin edits with simulated writes, and all six published staging maps rendered locally.
+- [ ] Signed-in staging review and production approval. Apply the migrations and deploy the three functions to production before merging. After merge verify Vercel, the platform strip, public maps and UK Associations.
+
+Rollback the frontend to `826f1f1` via PR, restore the three functions from that commit (staging v89/v15/v15 respectively) and run `_20261229111500_plan_beta_access.rollback.sql` to revert the readers while retaining settings. Keep the assignment guard unless equivalent protection replaces it before running `_20261229113000_protect_plan_assignment.rollback.sql`.
+
 ## 2026-12-29 — [Staging] Plan defaults and customer access
 
 Admins can compare plan defaults, preview inheriting customers and edit one value at a time. Customer Entitlements shows usage, exceptions and beta settings together. The former switches hid inherited values and blank fields could create unlimited access. No plan or customer rows change on deployment. The public map and directory delivery paths are unchanged.

@@ -31,9 +31,9 @@ export function productHelp(text, page) {
   const customer = page.base.startsWith("/admin/clients/");
   const answer = (platform || customer) && access.find(t => normalise(t.text) === query || t.terms.some(has));
   if (answer) {
-    const sources = [{ label: "Plans & entitlements", to: answer.links[0] }];
+    const sources = [{ label: "Plans & Entitlements", to: answer.links[0] }];
     if (answer.id === "access-customer") sources.unshift(customer
-      ? { label: "Entitlements", to: answer.links[2] } : { label: "Customers", to: answer.links[1] });
+      ? { label: "Plan & entitlements", to: answer.links[2] } : { label: "Customers", to: answer.links[1] });
     return { kind: "reply", topicId: answer.id, paragraphs: [answer.reply], sources, params: page.params, base: page.base };
   }
   const directory = page.params.directoryId;

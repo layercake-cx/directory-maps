@@ -76,7 +76,10 @@ test("plan and beta guidance targets admin routes only", () => {
   const platform = { ...page, group: { id: "platform" }, base: "/", params: {} };
   const plan = productHelp("Where do I edit a plan?", platform);
   assert.equal(plan.sources[0].to, "/admin/plans");
+  assert.equal(productHelp("How do I configure beta access per plan?", platform).sources[0].label, "Plans & Entitlements");
+  assert.equal(productHelp("How do I configure beta access per plan?", page), null);
   const beta = productHelp("How do I enable Benchmarks?", admin);
+  assert.equal(beta.sources[0].label, "Plan & entitlements");
   assert.equal(beta.base + beta.sources[0].to, "/admin/clients/org/entitlements");
   assert.equal(productHelp("How do I change beta access?", page), null);
   assert.deepEqual(visibleHelp(beta, page).sources, []);
