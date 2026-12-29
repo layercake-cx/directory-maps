@@ -3,6 +3,7 @@ import { Button, Callout, Pill, SparkIcon, XIcon, ArrowRightIcon, useToast } fro
 import pipFace from "../../assets/pip/pip-badge-face.svg";
 import pipWelcome from "../../assets/pip/pip-welcome.svg";
 import { useAssistant } from "./AssistantProvider.jsx";
+import { visibleHelp } from "./productHelp.js";
 import AssistantMessage from "./AssistantMessage.jsx";
 import { ASSISTANT_NAME } from "./constants.js";
 import { MOCK } from "./mockResponses.js";
@@ -103,7 +104,7 @@ export default function AssistantDrawer() {
               <img src={pipWelcome} alt="" className="pip-welcome-art" />
               <h3 className="pip-welcome-title">Hi{name}. {page.welcome.replace("{directory}", page.thing)}</h3>
               <div className="pip-suggestions">
-                {page.group.prompts.map((p) => (
+                {page.prompts.map((p) => (
                   <button key={p.id} type="button" className="pip-suggestion" onClick={() => a.selectPrompt(p)}>{p.text}</button>
                 ))}
               </div>
@@ -111,7 +112,7 @@ export default function AssistantDrawer() {
           ) : null}
 
           {a.messages.map((m) => (
-            <AssistantMessage key={m.id} message={m} params={page.params} base={page.base} onRetry={a.retry} onNavigate={a.closeAssistant} />
+            <AssistantMessage key={m.id} message={visibleHelp(m, page)} params={page.params} base={page.base} onRetry={a.retry} onNavigate={a.closeAssistant} />
           ))}
 
           {a.thinking ? (

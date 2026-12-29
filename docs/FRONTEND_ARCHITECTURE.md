@@ -8,6 +8,14 @@ This document describes how the **Directory Maps** frontend (the `src/` tree) is
 
 ---
 
+## Ask Pip product guidance
+
+The drawer keeps the existing staff commands and exact example answers. For other questions, `productHelp.js` normalises case, punctuation and colour spelling, then matches whole phrases in `src/knowledge/pip/directory-branding.json`. Authored questions take precedence over phrase rules. Specific matches precede general topics. Unknown questions use the preview fallback. No directory configuration is read to diagnose an answer. No AI gateway or external search is involved.
+
+The current tab selects suggested questions and the Look & feel help link. Route parameters and the existing DirectoryContext management flag control destinations. Members receive guidance without editor links. Restored product answers suppress links after a directory, workspace or permission change. Only same-editor Pip tab links bypass the leave-page prompt. Existing session storage and assistant events continue to exclude question text from analytics.
+
+To add coverage, author a JSON array of unique topic IDs with text, reply, terms and links. Optional detail adds a second paragraph and requires narrows ambiguous terms. Register new files and destination keys in the assistant resolver, check role rules and add examples in its Node tests. Never infer customer settings from the topic.
+
 ## Directory brand system
 
 Both manager portals use the same LookAndFeelPage and RequireManage guard. The active group follows the existing tab query parameter. BrandFields edits the palette and fonts. directoryBrand.js resolves stable palette IDs and font roles first, then page defaults and the optional footer match. The editor, save action and preview share a draft. Legacy values remain independent even if two colours match. New blank directories link the five starter colours and two fonts. The existing directory_branding_updated event carries changed top-level keys, never palette names or values.
@@ -182,7 +190,7 @@ The client portal and staff admin are built on the **Discover UI** system (`docs
 | Component kit | `src/components/ui/`, imported from `components/ui/index.js` only |
 | Page templates | `PageLayout`, `SettingsLayout`, `RecordLayout` (`components/ui/layouts.jsx`) |
 | Long-running work | `src/components/jobs/` (`JobCard`, top-bar `TaskIndicator`, `KeepOpenBanner`, `useJob`) |
-| Assistant preview | `src/components/assistant/` (Ask Pip, UI mock, flag `assistant_preview`) |
+| Assistant preview | `src/components/assistant/` (Ask Pip, local product guidance and example answers, flag `assistant_preview`) |
 | Shared map pieces | `src/components/mapDashboard/`, `src/components/mapData/` (client and admin pages compose these) |
 
 **Type and brand.** Headings use `--font-display`, which is **Schibsted Grotesk** (loaded in `index.html`, 600/700/800); body text is Public Sans. The top bar, left to right: Menu button (below 1024px, when a panel exists), logo (white on teal in the client context, 40px high, 32px below 640px; reversed on ink in the platform context), divider, WorkspaceSwitcher, Staff view chip, spacer, TaskIndicator, AskPipButton, AvatarMenu. There is no global search or help link. Admin routes set the tab title with `useDocumentTitle` (`"{page} · Discover by Layercake"`).

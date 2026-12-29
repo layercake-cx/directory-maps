@@ -8,6 +8,15 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
+## 2026-12-28 — [Staging] Ask Pip directory branding guidance (local only)
+
+Pip can explain directory design and point managers to the relevant Look & feel tab from either portal. Members get guidance without management links. The PR checklist and checker now require evidence that Pip guidance stays current with user-facing changes.
+
+- [x] Local policy and answer tests, UI checks, build and isolated Chrome drawer checks with sample permissions.
+- [ ] Signed-in staging and production checks pending. No database or Edge Function changes.
+
+Rollback by reverting the Pip change to `4a2dfc5`, including its policy, template and checker together.
+
 ## 2026-12-28 — [Staging] Directory brand system
 
 Directory managers can name colours and choose fonts once, then link site styles and page areas to them. Existing custom values stay independent. The editor saves ordinary colour, font and logo values alongside the links so the published site and system emails keep working.

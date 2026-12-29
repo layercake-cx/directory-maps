@@ -34,6 +34,7 @@ import {
 } from "../../lib/directoryThemeDraft.js";
 import { AI_COLOUR_KEYS, isAiHex, resolveAiTokens, withoutAiColours } from "../../lib/askAiTheme.js";
 import {
+  AskPipLink,
   Button,
   Callout,
   Checkbox,
@@ -59,6 +60,7 @@ import GradientBackgroundField, { RangeField } from "./GradientBackgroundField.j
 import SitePreview from "./SitePreview.jsx";
 import "../../styles/wave-a/batch-4.css";
 
+import { brandingSuggestions } from "../assistant/productHelp.js";
 import { Palette, BrandFonts, Source, fontOptions } from "./BrandFields.jsx";
 import { brandPreset, changeSource, colours, resolveBrand } from "../../lib/directoryBrand.js";
 
@@ -367,7 +369,10 @@ export default function LookAndFeelPage() {
         breadcrumb: [{ label: "Experience" }, { label: "Look & feel" }],
         title: "Look & feel",
         subtitle: "How the published directory looks to visitors. Edits stay unsaved until you save, and go live when you publish.",
-        actions: headActions,
+        actions: <>
+          <AskPipLink question={brandingSuggestions(tab)[0].text} context={group.tabs.find(([id]) => id === tab)[1]} />
+          {headActions}
+        </>,
       }}
       preview={<SitePreview onEdit={setTab} theme={theme} directoryName={directory?.name} highlight={HIGHLIGHT[tab]} aiToken={aiToken} cardColours={cardPreviewColours(theme, categorisations)} />}
       saveBar={{

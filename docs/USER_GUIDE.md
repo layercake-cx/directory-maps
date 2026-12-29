@@ -231,11 +231,13 @@ These emails are sent from the directory's chosen sending profile (a verified cu
 
 ### Ask Pip (preview)
 
-**Ask Pip** is a preview of an in-app assistant. For now it only shows how answers will look: replies are canned examples, nothing is sent to an AI, and nothing is ever changed or published. It is available to everyone who signs in to the app, in the client portal and the staff admin.
+**Ask Pip** is a preview of an in-app assistant. It answers common directory branding questions from a built-in guide. Other topics still use example answers. Pip does not inspect your settings, send your question to an AI, change anything or publish. It is available to everyone who signs in to the app, in the client portal and the staff admin.
 
 - Open it from the **Ask Pip** button in the top bar, with **Cmd+J** (Mac) or **Ctrl+J**, or from an **Ask Pip about this** link on a page. A link pre-fills the question without sending it.
 - Pip shows which page it is helping with, suggests three questions for that page, and answers with links to the right pages. **Apply** on a suggestion only shows a "Preview" message; a drafting action shows a clearly fake progress card. **Show me where** takes you to the page and closes the drawer.
-- Anything that doesn't match a suggested question gets a short "still being built" reply. Layercake staff can also type `/error` or `/unavailable` to see those states.
+- From any directory page with Pip, ask “Where do I change my logo?”, “Why didn’t my header change with my brand colour?” or “How do I make my headings bigger?”. In **Experience → Look & feel**, **Ask Pip about this** prepares a question for your current tab. Edit it or select **Send**.
+- Follow the answer links to the relevant tab in the same directory. An owner, manager or staff admin can open design settings. Other members get instructions to ask a manager. Outside a directory, mention “directory” in your question and select a directory before following the steps.
+- If Pip cannot match your wording, try a shorter phrase such as “logo height”, “colour palette” or “font size”. Layercake staff can also type `/error` or `/unavailable` to see those states.
 - Your conversation is kept for the browser session, per organisation. **New conversation** clears it. Opening Pip and picking a suggested question are logged as admin events (the question you type is never recorded).
 
 ### What changed on directory pages (new look)
@@ -307,6 +309,8 @@ The header, mobile menu, and footer on every published page are generated from t
 If generation fails with a temporary file-host error (for example "Blob service is currently unavailable"), the directory is already published — only the public HTML failed to rewrite. Click **Retry** on the Publish tab; you do not need to publish a new version.
 
 ### Look & feel
+
+For help with the current tab, choose **Ask Pip about this**. See [Ask Pip](#ask-pip-preview).
 
 Under **Experience › Look & feel** (owners and managers only; the old **Design** link redirects here) you set how the published directory looks. Choose **Brand**, **Site styles**, **Page areas** or **Themes**. All sections share one draft. Links such as `…/look-and-feel?tab=footer` still open the relevant section.
 

@@ -1,0 +1,53 @@
+import branding from "../../knowledge/pip/directory-branding.json" with { type: "json" };
+
+const tabs = {
+  identity: "Logo & identity", palette: "Colour palette", fonts: "Fonts",
+  colours: "Site colours", typography: "Typography", header: "Header",
+  hero: "Hero banner", listings: "Listings", askai: "Ask AI", footer: "Footer", theme: "Themes",
+};
+const pages = { publishing: "Publishing", search: "Search & Discovery" };
+
+function source(key) {
+  const page = pages[key];
+  const path = page ? key : `look-and-feel?tab=${key}`;
+  return { label: page || tabs[key], to: `directories/:directoryId/${path}` };
+}
+
+const normalise = text => text.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ")
+  .replace(/\bcolor(s?)\b/g, "colour$1").trim();
+
+export function brandingSuggestions(tab) {
+  const topics = branding.filter(topic => topic.links[0] === tab && topic.id !== "brand-overview" && topic.id !== "brand-preview");
+  const defaults = ["brand-overview", "brand-palette", "brand-preview"].map(id => branding.find(t => t.id === id));
+  return [...new Set([...topics, ...defaults])].slice(0, 3).map(({ id, text }) => ({ id, text }));
+}
+
+// Whole phrases only. Specific tasks precede broad topics such as "colours".
+export function productHelp(text, page) {
+  const query = normalise(text);
+  const has = term => (" " + query + " ").includes(" " + term + " ");
+  const directory = page.params.directoryId;
+  const inDirectory = directory && directory !== "new" && page.group.id.startsWith("directory-");
+  if (!inDirectory && !["directory", "directories", "look and feel"].some(has)) return null;
+  if (["map pin", "map marker", "map theme", "email template", "claim banner", "listing logo", "entry logo"].some(has)) return null;
+  if (["import", "csv", "billing", "invitation", "password"].some(has)) return null;
+  const exact = branding.find(t => normalise(t.text) === query);
+  const match = branding.find(t => t.id !== "brand-overview" && t.terms.some(has) && (!t.requires || t.requires.some(has)));
+  const overview = branding.find(t => t.id === "brand-overview");
+  const topic = exact || (has("site styles") && has("brand") && has("difference") ? overview : match)
+    || (overview.terms.some(has) ? overview : null);
+  if (!topic) return null;
+  const paragraphs = [topic.reply, topic.detail].filter(Boolean);
+  const sources = [];
+  if (!inDirectory) paragraphs.unshift("Open the directory you want to manage first.");
+  else if (!page.canManage) paragraphs.unshift("Ask an owner or manager to make this change. Look & feel requires management access.");
+  else sources.push(...topic.links.map(source));
+  return { kind: "reply", topicId: topic.id, paragraphs, sources, params: page.params, base: page.base };
+}
+
+// Recheck stored answers when the active directory, portal or permission changes.
+export function visibleHelp(message, page) {
+  if (!message.topicId) return message;
+  if (page.canManage && page.base === message.base && page.params.directoryId === message.params?.directoryId) return message;
+  return { ...message, sources: [] };
+}

@@ -7,6 +7,7 @@ import { AskPipContext } from "../ui/index.js";
 import { conversationKey, NOTICE_SEEN_KEY, TEST_COMMANDS } from "./constants.js";
 import { MOCK, findPromptByText, randomThinkingLabel, thinkingDelayMs } from "./mockResponses.js";
 import useAssistantContext from "./useAssistantContext.js";
+import { productHelp } from "./productHelp.js";
 import AssistantDrawer from "./AssistantDrawer.jsx";
 
 const AssistantContext = createContext(null);
@@ -27,7 +28,7 @@ function writeJson(storage, key, value) {
 }
 
 /**
- * Ask Pip: UI preview only. Mocked, local, canned replies: no network calls, no LLM, nothing is changed by Apply.
+ * Ask Pip: UI preview only. Local guidance and example replies: no network calls, no LLM, nothing is changed by Apply.
  * Owns open/close state, the conversation (sessionStorage per workspace), the Cmd/Ctrl+J shortcut (the only global
  * keydown handler for the assistant) and the two admin events. Renders the drawer inside .shell.
  * Gate: on for every signed-in user of the app (staff and customers); a registry row set to false turns it off.
@@ -127,7 +128,7 @@ export default function AssistantProvider({ context, isStaff, orgName, activeCli
       const prompt = findPromptByText(group, trimmed);
       result = prompt
         ? { kind: "reply", paragraphs: prompt.reply, sources: prompt.sources || [], action: prompt.action || null, params, base }
-        : { kind: "fallback", paragraphs: [MOCK.fallbackReply], sources: [], action: null };
+        : productHelp(trimmed, pageRef.current) ?? { kind: "fallback", paragraphs: [MOCK.fallbackReply], sources: [], action: null };
     }
     setThinking({ label: randomThinkingLabel() });
     clearTimeout(timer.current);
