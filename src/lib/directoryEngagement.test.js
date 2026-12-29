@@ -1,11 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createClient } from "@supabase/supabase-js";
 import { fetchDirectoryEvents } from "./directoryEngagement.js";
 import { deriveDirectoryMetrics, getStartDate } from "./engagementAnalytics.js";
 
-function mockClient(fetch) {
-  return createClient("https://example.invalid", "test", { global: { fetch } });
+// Compliance runs before npm dependencies are installed.
+function mockClient(readPage) {
+  return {
+    from(table) {
+      assert.equal(table, "map_engagement_events");
+      const order = [];
+      return {
+        select() { return this; },
+        eq(key, value) { assert.deepEqual([key, value], ["directory_id", "dir"]); return this; },
+        gte(key, value) { assert.equal(key, "occurred_at"); this.start = value; return this; },
+        order(key) { order.push(key); return this; },
+        range(from, to) { this.from = from; this.to = to; return this; },
+        abortSignal(signal) {
+          assert.equal(signal.aborted, false);
+          assert.deepEqual(order, ["occurred_at", "id"]);
+          return readPage(this);
+        },
+      };
+    },
+  };
 }
 
 test("a busy first two days cannot hide the last 28 days", async () => {
@@ -14,13 +31,10 @@ test("a busy first two days cannot hide the last 28 days", async () => {
     occurred_at: getStartDate(i < 1000 ? 30 - Math.floor(i / 500) : 1028 - i).toISOString(),
     event_type: "directory_view", client_session_id: "one",
   }));
-  const client = mockClient(url => {
-    const q = new URL(url).searchParams;
-    assert.equal(q.get("directory_id"), "eq.dir");
-    assert.equal(q.get("occurred_at"), "gte." + start.toISOString());
-    assert.equal(q.get("order"), "occurred_at.asc,id.asc");
-    const offset = Number(q.get("offset"));
-    return Response.json(rows.slice(offset, offset + Math.min(500, Number(q.get("limit")))));
+  const client = mockClient(({ from, to, start: since }) => {
+    assert.equal(since, start.toISOString());
+    assert.equal(to, from + 999);
+    return { data: rows.slice(from, from + 500) };
   });
   const events = await fetchDirectoryEvents(client, "dir", start, new AbortController().signal);
   assert.deepEqual(events, rows);
@@ -31,8 +45,8 @@ test("a busy first two days cannot hide the last 28 days", async () => {
 
 test("a failed later page rejects the entire result", async () => {
   let calls = 0;
-  const client = mockClient(() => ++calls === 1 ? Response.json([{}])
-    : Response.json({ message: "page failed" }, { status: 400 }));
+  const client = mockClient(() => ++calls === 1 ? { data: [{}] }
+    : { error: new Error("page failed") });
   await assert.rejects(fetchDirectoryEvents(client, "dir", new Date(), new AbortController().signal),
     { message: "page failed" });
 });
