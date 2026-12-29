@@ -7,6 +7,10 @@ This document describes every external system that Layercake Maps sends data to,
 **Audience:** Privacy officer, legal counsel, client DPO enquiries.  
 **Technical detail:** [INTEGRATION_ARCHITECTURE.md](./INTEGRATION_ARCHITECTURE.md)
 
+## Platform entitlement administration
+
+The admin comparison uses the existing Supabase project. Customer names and usage counts appear in the impact preview for authorised staff. Plan default events include actor identifiers, the plan and feature keys, previous and new values and an affected count. They exclude the list of customer names. No new provider or retention rule is introduced.
+
 ## Directory font previews
 
 Look & feel loads brand and site font previews from Google Fonts. The browser requests catalogue family names and weights from Google and downloads the font files. Google receives normal connection information such as the IP address and browser details. The stylesheet request suppresses the referrer. No directory name, palette labels, logo URLs or sample content are included in the request. Logo variants use the existing public directory media storage.
