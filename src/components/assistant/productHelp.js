@@ -1,7 +1,8 @@
-import insights from "../../knowledge/pip/directory-insights.json" with { type: "json" };
+import insightTopics from "../../knowledge/pip/directory-insights.json" with { type: "json" };
 import access from "../../knowledge/pip/entitlements.json" with { type: "json" };
 import branding from "../../knowledge/pip/directory-branding.json" with { type: "json" };
 
+const [insights] = insightTopics;
 const tabs = {
   identity: "Logo & identity", palette: "Colour palette", fonts: "Fonts",
   colours: "Site colours", typography: "Typography", header: "Header",
