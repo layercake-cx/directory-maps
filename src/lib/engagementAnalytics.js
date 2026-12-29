@@ -449,7 +449,10 @@ const DIRECTORY_EVENT_TYPE_LABELS = {
  */
 export function deriveDirectoryMetrics(events, days) {
   const dayKeys = buildDayKeys(days);
-  const dailyBuckets = new Map(dayKeys.map((k) => [k, { events: 0, sessions: new Set() }]));
+  const monthly = days > 93;
+  const bucketKey = date => monthly ? date.slice(0, 7) : date;
+  const keys = [...new Set(dayKeys.map(bucketKey))];
+  const buckets = new Map(keys.map((k) => [k, { events: 0, sessions: new Set() }]));
   const sessions = new Set();
 
   let directoryViews = 0;
@@ -466,10 +469,10 @@ export function deriveDirectoryMetrics(events, days) {
   const entryCounts = new Map(); // listing_id -> {listing_view, listing_cta_click, listing_enquiry_open}
 
   for (const e of events) {
-    const day = e.occurred_at ? localDateStr(new Date(e.occurred_at)) : null;
+    const day = e.occurred_at ? bucketKey(localDateStr(new Date(e.occurred_at))) : null;
     const isViewEvent = e.event_type === "directory_view" || e.event_type === "listing_view";
-    if (day && dailyBuckets.has(day) && isViewEvent) {
-      const b = dailyBuckets.get(day);
+    if (day && buckets.has(day) && isViewEvent) {
+      const b = buckets.get(day);
       b.events += 1;
       if (e.client_session_id) b.sessions.add(e.client_session_id);
     }
@@ -526,9 +529,11 @@ export function deriveDirectoryMetrics(events, days) {
     }
   }
 
-  const daily = dayKeys.map((date) => {
-    const b = dailyBuckets.get(date);
-    return { date, dateLabel: formatDayLabel(date), events: b.events, sessions: b.sessions.size };
+  const monthLabel = new Intl.DateTimeFormat(undefined, { month: "short", year: "2-digit" });
+  const series = keys.map((date) => {
+    const b = buckets.get(date);
+    const dateLabel = monthly ? monthLabel.format(new Date(date + "-01T12:00:00")) : formatDayLabel(date);
+    return { date, dateLabel, events: b.events, sessions: b.sessions.size };
   });
 
   const ctaClickTotal = Object.values(ctaCounts).reduce((sum, n) => sum + n, 0);
@@ -570,7 +575,8 @@ export function deriveDirectoryMetrics(events, days) {
       claimsStarted,
       claimsCompleted,
     },
-    daily,
+    monthly,
+    series,
     eventsByType,
     funnel,
     topSearchQueries,

@@ -16,6 +16,10 @@ The current tab selects suggested questions and the Look & feel help link. Route
 
 To add coverage, author a JSON array of unique topic IDs with text, reply, terms and links. Optional detail adds a second paragraph and requires narrows ambiguous terms. Register new files and destination keys in the assistant resolver, check role rules and add examples in its Node tests. Never infer customer settings from the topic.
 
+## Directory Insights
+
+Both portals use `DirectoryAnalyticsRoute`. Its `days` query parameter accepts 7, 14, 28, 30 (default), 3m, 6m or 1y. `directoryPeriod` converts rolling periods to inclusive local day counts. The browser pages through directory events under existing RLS. `deriveDirectoryMetrics` groups views and distinct sessions by calendar month for six months and one year, and by day otherwise. Map and listing reports keep their own period options.
+
 ## Directory brand system
 
 Both manager portals use the same LookAndFeelPage and RequireManage guard. The active group follows the existing tab query parameter. BrandFields edits the palette and fonts. directoryBrand.js resolves stable palette IDs and font roles first, then page defaults and the optional footer match. The editor, save action and preview share a draft. Legacy values remain independent even if two colours match. New blank directories link the five starter colours and two fonts. The existing directory_branding_updated event carries changed top-level keys, never palette names or values.

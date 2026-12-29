@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchDirectoryEvents } from "./directoryEngagement.js";
+import { directoryPeriod, fetchDirectoryEvents } from "./directoryEngagement.js";
 import { deriveDirectoryMetrics, getStartDate } from "./engagementAnalytics.js";
 
 // Compliance runs before npm dependencies are installed.
@@ -38,7 +38,7 @@ test("a busy first two days cannot hide the last 28 days", async () => {
   });
   const events = await fetchDirectoryEvents(client, "dir", start, new AbortController().signal);
   assert.deepEqual(events, rows);
-  const { daily } = deriveDirectoryMetrics(events, 30);
+  const { series: daily } = deriveDirectoryMetrics(events, 30);
   assert.deepEqual(daily.map(d => d.events), [500, 500, ...Array(28).fill(1)]);
   assert.ok(daily.every(d => d.sessions === 1));
 });
@@ -49,4 +49,26 @@ test("a failed later page rejects the entire result", async () => {
     : { error: new Error("page failed") });
   await assert.rejects(fetchDirectoryEvents(client, "dir", new Date(), new AbortController().signal),
     { message: "page failed" });
+});
+
+test("rolling periods include today across month ends and leap years", () => {
+  for (const days of [7, 14, 28, 30]) assert.equal(directoryPeriod(String(days)).days, days);
+  for (const invalid of [null, "99999", "bad"]) assert.equal(directoryPeriod(invalid).days, 30);
+  assert.equal(directoryPeriod("3m", new Date(2024, 4, 31)).days, 92);
+  assert.equal(directoryPeriod("6m", new Date(2025, 7, 31)).days, 184);
+  assert.equal(directoryPeriod("1y", new Date(2024, 1, 29)).days, 366);
+  assert.equal(directoryPeriod("1y", new Date(2026, 11, 29)).days, 365);
+});
+
+test("long periods count a session once per calendar month and keep empty months", () => {
+  const entries = [1, 1, 60].map(days => ({
+    occurred_at: getStartDate(days).toISOString(), event_type: "listing_view", client_session_id: "one",
+  }));
+  const { monthly, series, summary } = deriveDirectoryMetrics(entries, 365);
+  assert.equal(monthly, true);
+  assert.equal(summary.listingViews, 3);
+  assert.equal(series.at(-1).events, 2);
+  assert.equal(series.reduce((sum, point) => sum + point.sessions, 0), 2);
+  assert.equal(series[0].events, 0);
+  assert.equal(deriveDirectoryMetrics([], 92).series.length, 92);
 });
