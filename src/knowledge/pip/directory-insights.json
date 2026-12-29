@@ -2,8 +2,8 @@
   {
     "id": "directory-insights",
     "text": "Where can I see recent directory views?",
-    "terms": ["views over time", "directory performance", "directory insights", "recent directory views", "missing views"],
-    "reply": "Open Engagement → Insights and choose the last 7, 14 or 30 days. Views over time includes today and counts visits to the directory and entry pages. The sessions line counts each visitor session once per day.",
+    "terms": ["views over time", "directory performance", "directory insights", "recent directory views", "missing views", "views for the last year", "views last year", "views for the last 28 days", "change the insights period", "directory date range"],
+    "reply": "Open Engagement → Insights. Under Period choose the last 7, 14, 28 or 30 days, 3 or 6 months, or Last year. The whole report includes today. Last year covers the rolling 12 months. Views over time counts views and distinct sessions by day through three months and by calendar month for longer periods. The first and last months may be partial.",
     "links": ["insights"]
   }
 ]

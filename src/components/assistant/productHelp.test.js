@@ -100,5 +100,8 @@ test("recent views lead to directory Insights in both portals", () => {
     assert.match(result.paragraphs[0], /including today|includes today/);
     assert.equal(result.base, portal.base);
     assert.equal(result.sources[0].to, "directories/:directoryId/insights");
+    const annual = productHelp("Can I see directory views for the last year?", portal);
+    assert.match(annual.paragraphs[0], /rolling 12 months/);
+    assert.deepEqual(annual.sources, result.sources);
   }
 });

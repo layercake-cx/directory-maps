@@ -3,10 +3,11 @@ import { useSearchParams } from "react-router-dom";
 import { useDirectory } from "../../hooks/useDirectory.js";
 import { useDirectoryEngagement } from "../../hooks/useDirectoryEngagement.js";
 import { supabase } from "../../lib/supabase.js";
-import { deriveTopDirectoryEntries, parseDaysParam } from "../../lib/engagementAnalytics.js";
+import { deriveTopDirectoryEntries, getStartDate } from "../../lib/engagementAnalytics.js";
 import { DailyEventsChart, DonutChart } from "../../components/engagement/EngagementCharts.jsx";
-import { DateRangeSelect, FunnelChart } from "../../components/engagement/EngagementShared.jsx";
-import { DataTable, EmptyState, ErrorState, PageLayout, Section, Skeleton, StatGrid, StatTile } from "../ui/index.js";
+import { DIRECTORY_PERIODS, directoryPeriod } from "../../lib/directoryEngagement.js";
+import { FunnelChart } from "../../components/engagement/EngagementShared.jsx";
+import { DataTable, EmptyState, ErrorState, Field, Select, PageLayout, Section, Skeleton, StatGrid, StatTile } from "../ui/index.js";
 import "../../styles/wave-a/batch-1.css";
 
 /**
@@ -23,7 +24,7 @@ import "../../styles/wave-a/batch-1.css";
 export default function DirectoryAnalyticsRoute() {
   const { directoryId } = useDirectory();
   const [searchParams, setSearchParams] = useSearchParams();
-  const days = parseDaysParam(searchParams.get("days"), 30);
+  const { value, days } = directoryPeriod(searchParams.get("days"));
   const { metrics, loading, error } = useDirectoryEngagement(directoryId, days);
   const [entryNameById, setEntryNameById] = useState({});
 
@@ -60,8 +61,15 @@ export default function DirectoryAnalyticsRoute() {
 
   const topEntries = useMemo(() => deriveTopDirectoryEntries(metrics.entryCounts, entryNameById), [metrics.entryCounts, entryNameById]);
 
-  const dateRange = <DateRangeSelect days={days} onChange={setDays} />;
-  const head = { title: "Insights", actions: dateRange };
+  const head = {
+    title: "Insights",
+    subtitle: new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).formatRange(getStartDate(days), new Date()),
+    actions: (
+      <Field label="Period">
+        <Select options={DIRECTORY_PERIODS} value={value} onChange={(event) => setDays(event.target.value)} />
+      </Field>
+    ),
+  };
 
   if (loading) {
     return (
@@ -72,7 +80,7 @@ export default function DirectoryAnalyticsRoute() {
   }
   if (error) {
     return (
-      <PageLayout head={{ title: "Insights" }}>
+      <PageLayout head={head}>
         <ErrorState title="Couldn't load insights" body={`${error} Nothing has been lost.`} />
       </PageLayout>
     );
@@ -115,8 +123,8 @@ export default function DirectoryAnalyticsRoute() {
         />
       ) : (
         <>
-          <Section title="Views over time" description="Directory + entry page views, and distinct visitor sessions">
-            <DailyEventsChart data={metrics.daily} />
+          <Section title="Views over time" description={metrics.monthly ? "Monthly directory and entry views and distinct sessions. First and last months may be partial." : "Daily directory and entry views and distinct sessions."}>
+            <DailyEventsChart data={metrics.series} />
           </Section>
 
           <div className="b1-pair">

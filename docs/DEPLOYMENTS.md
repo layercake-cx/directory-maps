@@ -8,14 +8,28 @@ A plain-English record of every deployment to staging and production. Newest ent
 
 ---
 
-## 2026-12-29 — [Staging] Directory Insights date range
+## 2026-12-29 — [Staging] Longer Directory Insights periods
+
+Both portals can now show up to a rolling year of visitor activity. The selected dates appear under Insights. Six-month and yearly charts group views and distinct sessions by calendar month to keep bars readable.
+
+- [x] Local Chrome with synthetic daily views returned the expected totals and bars for all seven periods in both portal contexts.
+- [x] Both Vercel previews built for `bddb34c` on PR #384. The yearly Insights link reached Vercel sign-in.
+- [ ] Verify on Vercel Preview with a busy directory.
+- [ ] Verify on production after merge.
+
+Rollback by restoring the Insights route, aggregation, period helpers and Pip knowledge from `4764fec` via PR.
+
+---
+
+## 2026-12-29 — [Production] Directory Insights date range
 
 Busy directories could show only the first two days of a month because Insights stopped after one page of events. Both portals now load every page before calculating views, sessions and totals.
 
 - [x] Local Chrome with synthetic data showed 30 days and 1,028 views per portal, up from two days and 1,000 views.
 - [x] Both Vercel previews built for `3688fb1` on PR #383. The affected Insights link redirected to Vercel sign-in.
 - [ ] Verify the selected range in an authenticated preview.
-- [ ] Check the affected directory after production release.
+- [x] PR #383 merged as `4764fec`. Vercel production succeeded and the live domain served the pagination fix.
+- [ ] Confirm real visitor totals behind admin sign-in.
 
 Rollback by restoring the directory Insights route and hook from `c8e0e00` through a GitHub PR.
 
