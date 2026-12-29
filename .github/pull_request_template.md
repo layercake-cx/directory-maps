@@ -13,6 +13,7 @@ Functional changes require a deployment entry and tests. See docs/PR_COMPLIANCE.
 
 - [ ] Features — <inventory or maturity change>
 - [ ] User guide — <affected workflow and quick reference>
+- [ ] Pip knowledge — <changed topics, common questions and verified destinations>
 - [ ] Architecture — <updated technical document>
 - [ ] Privacy — <third-party services, data flows and retention>
 - [ ] Deployment — <log entry, verification and rollback>

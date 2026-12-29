@@ -108,9 +108,10 @@ Specifically update it when:
 When you **build, change, or remove** a user-facing feature:
 
 1. Update **`docs/USER_GUIDE.md`** in the same change (steps, routes, quick reference).
-2. Update **`docs/FEATURES.md`** when the feature inventory or maturity changes.
-3. Link specialist docs (`docs/GOOGLE_SHEETS_SYNC.md`, etc.) from USER_GUIDE when appropriate.
-4. Add or update an entry in **`docs/DEPLOYMENTS.md`** (see below).
+2. Update **Ask Pip’s product knowledge** in `src/knowledge/pip/` alongside the user guide for every user-facing addition, change or removal, including behaviour implemented outside the UI. Keep answers, common question phrasings, permissions and links to real destinations current. Remove obsolete advice, connect new topics to the assistant and test the answers and links in each affected portal. Include the topic and verification in the PR’s **Pip knowledge** row. Reserve N/A for work without a user-facing effect.
+3. Update **`docs/FEATURES.md`** when the feature inventory or maturity changes.
+4. Link specialist docs (`docs/GOOGLE_SHEETS_SYNC.md`, etc.) from USER_GUIDE when appropriate.
+5. Add or update an entry in **`docs/DEPLOYMENTS.md`** (see below).
 
 Use real labels, current browser routes and client-facing steps. Keep implementation details in the inventory and architecture documents.
 
@@ -593,7 +594,7 @@ Platform Integrations framework (AI providers first). Emitted by `AiProvidersTab
 
 #### Assistant (Ask Pip preview)
 
-The Ask Pip drawer is a UI preview with canned replies (no network, no LLM). Only two interactions are logged, from `AssistantProvider.jsx`. Never record what the user types.
+The Ask Pip drawer uses local product knowledge and example replies. It sends no questions to a provider and does not inspect live settings. Only two interactions are logged, from `AssistantProvider.jsx`. Never record what the user types.
 
 - **`admin_assistant_opened`**
   - `meta`: `actor_user_id`, `actor_contact_id`, `actor_role`, `actor_admin_scope`, `client_id`, `route_group` (e.g. `directory-search`), `trigger` (`topbar` / `shortcut` / `section` / `empty_state` / `error_state`), `source`

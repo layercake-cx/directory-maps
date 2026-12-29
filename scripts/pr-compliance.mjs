@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 export const labels = [
   "Features",
   "User guide",
+  "Pip knowledge",
   "Architecture",
   "Privacy",
   "Deployment",
@@ -15,7 +16,9 @@ export const labels = [
 ];
 const testFile = /(^|\/)(tests?|__tests__)\/|[._](test|spec)\.[cm]?[jt]sx?$/;
 const migrations = "supabase/migrations/";
+const knowledgeFile = /^src\/knowledge\/pip\/[a-z0-9-]+\.json$/;
 const docs = {
+  "Pip knowledge": knowledgeFile,
   Features: /^docs\/FEATURES\.md$/,
   "User guide": /^docs\/USER_GUIDE\.md$/,
   Architecture:
@@ -82,6 +85,9 @@ export function check(body, changes) {
   const access = functional.some((f) =>
     /auth|permission|access|entitlement|tenant|rls/i.test(f),
   );
+  // User-facing behaviour can also be delivered by backend or configuration changes.
+  const userFacing = ui || routing || (functional.length && updated(docs["User guide"]));
+  if (userFacing || touched(knowledgeFile)) required.add("Pip knowledge");
   if (functional.length) {
     required.add("Deployment");
     required.add("Tests");
@@ -190,6 +196,19 @@ export function check(body, changes) {
   return { errors, flags };
 }
 
+export function validKnowledge(content) {
+  try {
+    const topics = JSON.parse(content);
+    const nonblank = v => typeof v === "string" && v.trim().length > 0;
+    const list = values => Array.isArray(values) && values.length > 0 && values.every(nonblank);
+    return Array.isArray(topics) && topics.length > 0 &&
+      topics.every(t => [t?.id, t?.text, t?.reply].every(nonblank) && list(t.terms) && list(t.links)) &&
+      new Set(topics.map(t => t.id)).size === topics.length;
+  } catch {
+    return false;
+  }
+}
+
 export function diff(base, head = "HEAD") {
   const git = (...args) =>
     execFileSync("git", args, {
@@ -228,6 +247,9 @@ export function diff(base, head = "HEAD") {
       change.nonempty = Boolean(
         sql.replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, "").trim(),
       );
+    }
+    if (change.nonempty && knowledgeFile.test(file)) {
+      change.nonempty = validKnowledge(git("show", commit + ":" + file));
     }
     changes.push(change);
   }
