@@ -13,6 +13,7 @@ A plain-English record of every deployment to staging and production. Newest ent
 Both portals can now show up to a rolling year of visitor activity. The selected dates appear under Insights. Six-month and yearly charts group views and distinct sessions by calendar month to keep bars readable.
 
 - [x] Local Chrome with synthetic daily views returned the expected totals and bars for all seven periods in both portal contexts.
+- [x] Both Vercel previews built for `bddb34c` on PR #384. The yearly Insights link reached Vercel sign-in.
 - [ ] Verify on Vercel Preview with a busy directory.
 - [ ] Verify on production after merge.
 
